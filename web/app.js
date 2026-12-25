@@ -2,20 +2,20 @@
 // CẤU HÌNH PHÁT HÀNH — CHỈ CẦN ĐIỀN 4 BIẾN NÀY SAU KHI BUILD FILE .EXE
 // ============================================================================
 const DOWNLOAD_URL =
-  "https://github.com/your-username/wallmotion/releases/download/v1.0.0/WallMotion-Setup-v1.0.0.exe";
+  "https://github.com/CaoDuy136/wallpaper/releases/download/v1.0.0/WallMotion-Setup-v1.0.0.exe";
 const APP_VERSION = "v1.0.0";
-const FILE_SIZE = "28.4 MB";
+const FILE_SIZE = "59.3 MB";
 const SHA256_HASH =
-  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+  "f78a3e5860c8a5f9d95a6465ed5659a27d6cd423cab8188f49d91968830c66e2";
 
 // (Tùy chọn) Điền "owner/repo" (VD: "tenban/wallmotion") để tự động gọi
 // GitHub Releases API lấy link tải .exe mới nhất, phiên bản, dung lượng và lượt tải.
-const GITHUB_REPO = "";
+const GITHUB_REPO = "CaoDuy136/wallpaper";
 
 // Đường dẫn GitHub mặc định (tự đồng bộ nếu bạn điền GITHUB_REPO ở trên)
 const GITHUB_URL = GITHUB_REPO
   ? `https://github.com/${GITHUB_REPO}`
-  : "https://github.com/your-username/wallmotion";
+  : "https://github.com/CaoDuy136/wallpaper";
 const RELEASES_URL = `${GITHUB_URL}/releases`;
 const ISSUES_URL = `${GITHUB_URL}/issues`;
 

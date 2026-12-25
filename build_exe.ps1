@@ -21,6 +21,9 @@ Write-Host "[2/3] Đóng gói WallMotion-Setup-v1.0.0.exe..." -ForegroundColor C
     --windowed `
     --name "WallMotion-Setup-v1.0.0" `
     --collect-all customtkinter `
+    --collect-all av `
+    --hidden-import pystray._win32 `
+    --hidden-import core.player_worker `
     main.py
 
 $ExePath = "d:\pr1\dist\WallMotion-Setup-v1.0.0.exe"
