@@ -1,0 +1,40 @@
+# Python & Virtual Environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Build & Packaging Artifacts
+build/
+dist/
+*.spec
+
+# Local Runtime Data & Heavy User Wallpapers
+data/
+wallpapers/*.mp4
+wallpapers/*.webm
+wallpapers/*.gif
+wallpapers/*.mov
+wallpapers/*.avi
+wallpapers/*.mkv
+
+# LaTeX Build Auxiliaries
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.toc
+report/*.lof
+report/*.lot
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

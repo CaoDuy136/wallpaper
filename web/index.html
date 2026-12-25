@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WallMotion — Ứng dụng Hình Nền Động siêu mượt cho Windows 10/11</title>
+  <meta
+    name="description"
+    content="Biến video MP4, WebM và GIF thành hình nền động siêu mượt cho Windows 10/11. Tự động tạm dừng khi chơi game (0% GPU), siêu nhẹ, chạy ngầm System Tray, mã nguồn mở miễn phí 100%."
+  />
+  <meta name="theme-color" content="#090D16" />
+  <meta property="og:title" content="WallMotion — Hình Nền Động mượt mà & mã nguồn mở cho Windows 10/11" />
+  <meta
+    property="og:description"
+    content="Tải WallMotion cho Windows (.exe) — hỗ trợ MP4/WebM/GIF, kiến trúc WorkerW, tự tạm dừng khi chơi game, không quảng cáo."
+  />
+  <meta property="og:type" content="website" />
+
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+  <!-- Fonts: Be Vietnam Pro (tối ưu dấu tiếng Việt) + JetBrains Mono (hash & thông số) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Critical dark paint to prevent white flash -->
+  <style>
+    html, body { background-color: #090D16; color: #F8FAFC; }
+  </style>
+
+  <!-- Tailwind CSS via CDN (Zero build step — deploy trực tiếp GitHub Pages / Vercel) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#090D16',
+            surface: '#111827',
+            elevated: '#161F33',
+          },
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Consolas', 'monospace'],
+          },
+          boxShadow: {
+            'neon-blue': '0 0 40px -10px rgba(59, 130, 246, 0.55)',
+            'neon-purple': '0 0 50px -12px rgba(139, 92, 246, 0.5)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body id="top" class="bg-[#090D16] text-slate-100 font-sans antialiased selection:bg-indigo-500/40 selection:text-white">
+  <!-- Ambient Background Layers -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div class="bg-grid-pattern absolute inset-0"></div>
+    <div class="noise-overlay absolute inset-0"></div>
+    <div class="ambient-orb -top-44 left-1/2 -translate-x-1/2 h-[440px] w-[780px] bg-blue-600/30"></div>
+    <div class="ambient-orb top-36 -right-36 h-[380px] w-[520px] bg-violet-600/25"></div>
+    <div class="ambient-orb top-[620px] -left-40 h-[340px] w-[460px] bg-sky-500/20"></div>
+  </div>
+
+  <!-- Mobile / Non-Windows Friendly Notice Banner -->
+  <div id="mobileNoticeBanner" class="hidden border-b border-sky-400/20 bg-gradient-to-r from-sky-950/85 via-indigo-950/85 to-purple-950/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2.5 px-4 py-2.5 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2.5 text-sky-100">
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sky-400/15 text-sky-300 ring-1 ring-sky-400/30">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </span>
+        <p id="mobileNoticeText" class="leading-relaxed">
+          Bạn đang xem trên thiết bị di động — hãy mở trang này trên <strong class="font-semibold text-white">PC Windows 10/11</strong> để tải và cài đặt file <code class="rounded bg-white/10 px-1 py-0.5 font-mono text-[11px] text-sky-300">.exe</code>.
+        </p>
+      </div>
+      <div class="flex shrink-0 items-center gap-2 self-end sm:self-auto">
+        <button
+          id="btnShareToPc"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-500/15 px-3 py-1.5 font-medium text-sky-200 transition hover:bg-sky-500/25 hover:text-white"
+        >
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Gửi link sang PC</span>
+        </button>
+        <button
+          id="btnDismissMobileNotice"
+          type="button"
+          aria-label="Đóng thông báo"
+          class="rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
+        >
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       1. NAVBAR
+       ========================================================================= -->
+  <header id="navbar" class="glass-nav sticky top-0 z-50 transition-all duration-300">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Logo & Brand -->
+      <a href="#top" class="group flex items-center gap-3 focus:outline-none">
+        <span class="relative flex h-9 w-9 items-center justify-center rounded-xl bg-[#111827] ring-1 ring-white/15 shadow-lg shadow-indigo-500/20 transition-transform duration-300 group-hover:scale-105">
+          <svg class="h-6 w-6" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="navLogoGrad" x1="12" y1="14" x2="52" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8" />
+                <stop offset="50%" stop-color="#6366F1" />
+                <stop offset="100%" stop-color="#A855F7" />
+              </linearGradient>
+            </defs>
+            <path d="M13 43L21.5 22L32 37.5L42.5 22L51 43" stroke="url(#navLogoGrad)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="32" cy="15.5" r="3.6" fill="#38BDF8" />
+          </svg>
+        </span>
+        <div class="flex items-center gap-2">
+          <span class="text-lg font-extrabold tracking-tight text-white">WallMotion</span>
+          <span
+            data-app-version
+            class="hidden rounded-full border border-sky-400/25 bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-300 sm:inline-flex"
+          >
+            v1.0.0
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Anchor Links -->
+      <nav class="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex" aria-label="Điều hướng chính">
+        <a href="#features" class="nav-link transition-colors hover:text-white">Tính năng</a>
+        <a href="#requirements" class="nav-link transition-colors hover:text-white">Yêu cầu hệ thống</a>
+        <a href="#changelog" class="nav-link transition-colors hover:text-white">Phiên bản</a>
+        <a href="#faq" class="nav-link transition-colors hover:text-white">FAQ</a>
+      </nav>
+
+      <!-- Desktop Action Buttons -->
+      <div class="hidden items-center gap-3 md:flex">
+        <a
+          data-github-link
+          href="#github"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+          aria-label="Xem mã nguồn GitHub"
+          title="Xem mã nguồn GitHub"
+        >
+          <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+        </a>
+        <a
+          data-download-link
+          href="#download"
+          class="btn-neon inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white"
+        >
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 19h16" />
+          </svg>
+          <span>Tải xuống</span>
+        </a>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button
+        id="mobileMenuBtn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobileMenu"
+        aria-label="Mở menu điều hướng"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-200 transition hover:bg-white/[0.1] md:hidden"
+      >
+        <svg id="menuIconOpen" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg id="menuIconClose" class="hidden h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden border-t border-white/10 bg-[#090D16]/95 px-4 pb-5 pt-3 backdrop-blur-xl md:hidden">
+      <nav class="flex flex-col gap-1 text-sm font-medium text-slate-300" aria-label="Điều hướng di động">
+        <a href="#features" class="mobile-nav-link rounded-xl px-3 py-2.5 transition hover:bg-white/5 hover:text-white">Tính năng</a>
+        <a href="#requirements" class="mobile-nav-link rounded-xl px-3 py-2.5 transition hover:bg-white/5 hover:text-white">Yêu cầu hệ thống</a>
+        <a href="#install" class="mobile-nav-link rounded-xl px-3 py-2.5 transition hover:bg-white/5 hover:text-white">Hướng dẫn cài đặt</a>
+        <a href="#changelog" class="mobile-nav-link rounded-xl px-3 py-2.5 transition hover:bg-white/5 hover:text-white">Phiên bản</a>
+        <a href="#faq" class="mobile-nav-link rounded-xl px-3 py-2.5 transition hover:bg-white/5 hover:text-white">FAQ</a>
+      </nav>
+      <div class="mt-4 flex flex-col gap-2.5 border-t border-white/10 pt-4">
+        <a
+          data-download-link
+          href="#download"
+          class="btn-neon inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white"
+        >
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 19h16" />
+          </svg>
+          <span>Tải về cho Windows (.exe) — <span data-app-version>v1.0.0</span></span>
+        </a>
+        <a
+          data-github-link
+          href="#github"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/[0.08]"
+        >
+          <span>Xem mã nguồn GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =======================================================================
+         2. HERO SECTION + INTERACTIVE WINDOWS 11 DESKTOP MOCKUP
+         ======================================================================= -->
+    <section class="relative pb-20 pt-14 sm:pt-20 lg:pb-28 lg:pt-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <!-- Hero Copy -->
+        <div class="mx-auto max-w-4xl text-center">
+          <!-- Release Pill -->
+          <div class="reveal inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-indigo-400/25 bg-[#111827]/85 px-3.5 py-1.5 text-xs font-medium text-slate-200 shadow-lg shadow-indigo-950/40 backdrop-blur-md">
+            <span class="relative flex h-2 w-2">
+              <span class="dot-pulse absolute inline-flex h-full w-full rounded-full bg-sky-400"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-sky-400"></span>
+            </span>
+            <span>Phiên bản <strong data-app-version class="font-mono text-sky-300">v1.0.0</strong> mới phát hành</span>
+            <span class="text-slate-600">•</span>
+            <span class="text-slate-300">Windows 10/11 64-bit</span>
+            <span
+              id="downloadCountBadge"
+              class="hidden rounded-full bg-violet-500/20 px-2 py-0.5 font-mono text-[11px] text-violet-200"
+            ></span>
+          </div>
+
+          <!-- Main Headline -->
+          <h1 class="reveal reveal-delay-1 mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[62px] lg:leading-[1.08]">
+            Biến Video &amp; GIF thành
+            <span class="text-gradient-neon block sm:inline">Hình Nền Động</span>
+            siêu mượt trên Windows
+          </h1>
+
+          <!-- Subtitle -->
+          <p class="reveal reveal-delay-2 mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+            <strong class="font-semibold text-slate-200">WallMotion</strong> thổi hồn vào màn hình Desktop Windows 10/11 với video
+            <span class="font-mono text-sky-300">MP4</span>, <span class="font-mono text-indigo-300">WebM</span> và
+            <span class="font-mono text-purple-300">GIF</span> sắc nét. Xây dựng trên kiến trúc <span class="font-mono text-slate-200">WorkerW</span> gọn nhẹ, tự động tạm dừng về
+            <strong class="text-emerald-400">0% GPU</strong> ngay khi bạn vào game.
+          </p>
+
+          <!-- Primary & Secondary CTAs -->
+          <div class="reveal reveal-delay-3 mt-9 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
+            <a
+              id="heroDownloadBtn"
+              data-download-link
+              href="#download"
+              class="btn-neon group inline-flex w-full items-center justify-center gap-3.5 rounded-2xl px-7 py-4 text-left text-white sm:w-auto"
+            >
+              <!-- Windows 11 4-pane Icon -->
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 transition-transform duration-300 group-hover:scale-105">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z" />
+                </svg>
+              </span>
+              <span class="flex flex-col">
+                <span class="text-base font-bold leading-tight tracking-tight">Tải về cho Windows (.exe)</span>
+                <span class="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-sky-100/85">
+                  <span data-app-version>v1.0.0</span>
+                  <span>•</span>
+                  <span data-file-size>28.4 MB</span>
+                  <span>•</span>
+                  <span>Win 10/11 64-bit</span>
+                </span>
+              </span>
+              <svg class="ml-1 h-4 w-4 shrink-0 text-white/80 transition-transform duration-300 group-hover:translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14" />
+              </svg>
+            </a>
+
+            <a
+              data-github-link
+              href="#github"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl border border-white/[0.12] bg-[#111827]/80 px-6 py-4 text-sm font-semibold text-slate-200 backdrop-blur-md transition hover:border-indigo-400/40 hover:bg-[#161F33] hover:text-white sm:w-auto sm:py-[21px]"
+            >
+              <svg class="h-5 w-5 text-slate-300" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+              <span>Xem mã nguồn GitHub</span>
+            </a>
+          </div>
+
+          <!-- Inline Mobile Hint Card (visible on mobile screens inside Hero too) -->
+          <div class="mt-4 flex items-center justify-center gap-2 rounded-xl border border-amber-400/20 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200 md:hidden">
+            <svg class="h-4 w-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Gợi ý: File <strong class="font-mono">.exe</strong> chỉ chạy trên PC Windows. Hãy mở link này trên máy tính để tải nhanh hơn.</span>
+          </div>
+
+          <!-- Trust Pills & SHA-256 Quick Link -->
+          <div class="reveal reveal-delay-4 mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-400">
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              Miễn phí, không quảng cáo
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="h-4 w-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <a href="#sha256-box" class="underline decoration-slate-600 underline-offset-4 transition hover:text-sky-300 hover:decoration-sky-400">
+                Kiểm tra mã SHA-256
+              </a>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="h-4 w-4 text-violet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              Không thu thập dữ liệu
+            </span>
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             INTERACTIVE WINDOWS 11 DESKTOP & WALLMOTION LIBRARY MOCKUP
+             =================================================================== -->
+        <div class="reveal reveal-delay-3 mt-14 lg:mt-16">
+          <!-- Interactive Control Bar Above Mockup -->
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+              <span>Bản xem trước tương tác trực tiếp — nhấn chọn hình nền bên dưới để đổi nền Desktop</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="btnSimGame"
+                type="button"
+                aria-pressed="false"
+                class="inline-flex items-center gap-2 rounded-xl border border-indigo-400/30 bg-[#111827]/90 px-3.5 py-1.5 text-xs font-semibold text-indigo-200 transition hover:border-indigo-400/60 hover:bg-indigo-500/15"
+              >
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                </svg>
+                <span id="btnSimGameLabel">Thử chế độ Chơi Game (Auto-Pause)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Windows 11 Desktop Viewport Frame -->
+          <div class="win11-frame relative overflow-hidden rounded-2xl border border-white/[0.12] bg-[#070B13] sm:rounded-3xl">
+            <!-- Live Animated Wallpaper Canvas (WorkerW Layer Simulation) -->
+            <canvas
+              id="wallpaperCanvas"
+              class="absolute inset-0 h-full w-full object-cover"
+              aria-label="Mô phỏng hình nền động đang chạy trên Desktop Windows"
+            ></canvas>
+
+            <!-- Subtle Vignette Over Canvas for Crisp Readability -->
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#090D16]/25 via-transparent to-[#090D16]/65"></div>
+
+            <!-- Simulated Fullscreen Game Overlay (Triggered by Auto-Pause button) -->
+            <div
+              id="gameModeOverlay"
+              class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#090D16]/75 opacity-0 backdrop-blur-sm transition-opacity duration-300"
+            >
+              <div class="mx-4 max-w-md rounded-2xl border border-emerald-400/35 bg-[#111827]/95 p-6 text-center shadow-2xl shadow-emerald-950/50">
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-400/30">
+                  <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <p class="mt-3 font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                  Phát hiện ứng dụng toàn màn hình
+                </p>
+                <h3 class="mt-1.5 text-lg font-bold text-white">Hình nền động đã tự động tạm dừng</h3>
+                <p class="mt-2 text-xs leading-relaxed text-slate-400">
+                  WallMotion giải phóng ngay tài nguyên giải mã video để nhường 100% GPU &amp; CPU cho trò chơi của bạn.
+                </p>
+                <div class="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-black/35 p-3 font-mono text-xs">
+                  <div>
+                    <div class="text-[10px] text-slate-500">GPU WallMotion</div>
+                    <div class="mt-0.5 font-bold text-emerald-400">0.0%</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-slate-500">CPU WallMotion</div>
+                    <div class="mt-0.5 font-bold text-emerald-400">0.0%</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-slate-500">Tác động FPS</div>
+                    <div class="mt-0.5 font-bold text-sky-300">0 FPS</div>
+                  </div>
+                </div>
+                <p class="mt-3 text-[11px] text-slate-500">Nhấn lại nút “Thoát chế độ Chơi Game” ở góc trên để phát tiếp.</p>
+              </div>
+            </div>
+
+            <!-- Desktop Stage Layout -->
+            <div class="relative z-10 flex min-h-[470px] flex-col justify-between p-4 sm:min-h-[540px] sm:p-6 lg:min-h-[580px] lg:p-8">
+              <!-- Desktop Top Row: Desktop Icons (Left) + Floating WallMotion Window (Center/Right) -->
+              <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+                <!-- Authentic Windows Desktop Icons (SHELLDLL_DefView layer) -->
+                <div class="hidden flex-col gap-5 pt-2 lg:col-span-2 lg:flex" aria-hidden="true">
+                  <div class="flex w-20 flex-col items-center gap-1.5 rounded-xl p-2 text-center hover:bg-white/10">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/25 text-sky-300 ring-1 ring-sky-300/30 backdrop-blur-md">
+                      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                    <span class="text-[11px] font-medium text-white drop-shadow">This PC</span>
+                  </div>
+                  <div class="flex w-20 flex-col items-center gap-1.5 rounded-xl p-2 text-center hover:bg-white/10">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/25 text-indigo-300 ring-1 ring-indigo-300/30 backdrop-blur-md">
+                      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                      </svg>
+                    </div>
+                    <span class="text-[11px] font-medium text-white drop-shadow">Videos 4K</span>
+                  </div>
+                  <div class="flex w-20 flex-col items-center gap-1.5 rounded-xl p-2 text-center hover:bg-white/10">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/25 text-violet-300 ring-1 ring-violet-300/30 backdrop-blur-md">
+                      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                    <span class="text-[11px] font-medium text-white drop-shadow">WallMotion</span>
+                  </div>
+                </div>
+
+                <!-- Floating WallMotion App Window (Windows 11 Mica Style) -->
+                <div class="win11-mica overflow-hidden rounded-2xl shadow-2xl lg:col-span-10">
+                  <!-- Window Title Bar -->
+                  <div class="flex items-center justify-between border-b border-white/10 bg-[#0D1322]/75 px-4 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 to-purple-500/25 ring-1 ring-white/15">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                          <path d="M13 43L21.5 22L32 37.5L42.5 22L51 43" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </span>
+                      <span class="text-xs font-bold text-white">WallMotion Studio</span>
+                      <span class="hidden rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] text-slate-400 sm:inline-block">
+                        WorkerW · DirectX 11
+                      </span>
+                    </div>
+
+                    <!-- Live Telemetry Status & Win11 Window Controls -->
+                    <div class="flex items-center gap-3">
+                      <div id="livePerfPill" class="hidden items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] font-medium text-emerald-300 sm:inline-flex">
+                        <span id="livePerfDot" class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                        <span id="livePerfText">Đang phát · 60 FPS · GPU 1.6%</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 text-slate-400" aria-hidden="true">
+                        <span class="flex h-6 w-6 items-center justify-center rounded-md hover:bg-white/10">─</span>
+                        <span class="flex h-6 w-6 items-center justify-center rounded-md hover:bg-white/10">□</span>
+                        <span class="flex h-6 w-6 items-center justify-center rounded-md hover:bg-rose-500/80 hover:text-white">✕</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- App Body: Sidebar + Library Grid -->
+                  <div class="grid grid-cols-1 md:grid-cols-12">
+                    <!-- Mini App Sidebar -->
+                    <aside class="hidden border-r border-white/10 bg-[#0B101D]/55 p-3.5 md:col-span-3 md:flex md:flex-col md:justify-between">
+                      <div class="space-y-1">
+                        <div class="flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-blue-600/25 to-violet-600/20 px-3 py-2 text-xs font-semibold text-white ring-1 ring-indigo-400/30">
+                          <svg class="h-4 w-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                          </svg>
+                          <span>Thư viện (4)</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-400">
+                          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                          </svg>
+                          <span>Thêm MP4 / GIF</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-400">
+                          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                          </svg>
+                          <span>Màn hình (2)</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-400">
+                          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                          </svg>
+                          <span>Hiệu năng &amp; Game</span>
+                        </div>
+                      </div>
+
+                      <!-- Active Engine Readout -->
+                      <div class="mt-6 rounded-xl border border-white/10 bg-black/30 p-3 text-[11px]">
+                        <div class="flex items-center justify-between text-slate-400">
+                          <span>Auto-Pause</span>
+                          <span class="font-semibold text-emerald-400">Bật</span>
+                        </div>
+                        <div class="mt-2 flex items-center justify-between text-slate-400">
+                          <span>RAM đang dùng</span>
+                          <span class="font-mono text-slate-200">28 MB</span>
+                        </div>
+                        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div id="gpuMeterFill" class="h-full w-[14%] rounded-full bg-gradient-to-r from-sky-400 to-violet-500 transition-all duration-500"></div>
+                        </div>
+                        <div class="mt-1.5 flex items-center justify-between font-mono text-[10px] text-slate-500">
+                          <span>DXVA2 HW</span>
+                          <span id="gpuMeterLabel" class="text-sky-300">1.6% GPU</span>
+                        </div>
+                      </div>
+                    </aside>
+
+                    <!-- Library Content -->
+                    <div class="p-4 sm:p-5 md:col-span-9">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h2 class="text-sm font-bold text-white">Thư viện Hình Nền Động</h2>
+                          <p class="text-[11px] text-slate-400">Nhấn vào bất kỳ thẻ nào để áp dụng ngay lên lớp nền Desktop phía sau</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <button
+                            id="btnMockPause"
+                            type="button"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:bg-white/[0.12]"
+                          >
+                            <span id="mockPauseIcon">⏸</span>
+                            <span id="mockPauseText">Tạm dừng</span>
+                          </button>
+                          <span class="hidden rounded-lg border border-sky-400/25 bg-sky-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-sky-300 sm:inline-flex">
+                            + Kéo thả video
+                          </span>
+                        </div>
+                      </div>
+
+                      <!-- 4 Clickable Live Wallpaper Presets -->
+                      <div id="presetGrid" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <button
+                          type="button"
+                          data-preset="nebula"
+                          class="preset-card is-active group relative overflow-hidden rounded-xl border border-white/[0.12] bg-[#0E1525] p-2 text-left"
+                        >
+                          <div class="relative h-20 w-full overflow-hidden rounded-lg bg-gradient-to-br from-sky-500 via-indigo-600 to-purple-700 sm:h-24">
+                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(56,189,248,0.8),transparent_55%),radial-gradient(circle_at_75%_70%,rgba(168,85,247,0.85),transparent_55%)]"></div>
+                            <span class="absolute right-1.5 top-1.5 rounded bg-black/55 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-sky-200 backdrop-blur-sm">MP4</span>
+                            <span class="preset-active-badge absolute bottom-1.5 left-1.5 rounded bg-sky-500/90 px-1.5 py-0.5 text-[9px] font-bold text-white">Đang dùng</span>
+                          </div>
+                          <div class="mt-2 px-0.5">
+                            <div class="truncate text-xs font-semibold text-white">Nebula Flow</div>
+                            <div class="font-mono text-[10px] text-slate-400">4K · 60 FPS</div>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          data-preset="cyberrain"
+                          class="preset-card group relative overflow-hidden rounded-xl border border-white/[0.12] bg-[#0E1525] p-2 text-left"
+                        >
+                          <div class="relative h-20 w-full overflow-hidden rounded-lg bg-gradient-to-b from-slate-900 via-cyan-950 to-indigo-950 sm:h-24">
+                            <div class="absolute inset-0 bg-[linear-gradient(120deg,transparent_20%,rgba(34,211,238,0.35)_50%,transparent_80%)]"></div>
+                            <span class="absolute right-1.5 top-1.5 rounded bg-black/55 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-cyan-200 backdrop-blur-sm">WebM</span>
+                            <span class="preset-active-badge hidden absolute bottom-1.5 left-1.5 rounded bg-sky-500/90 px-1.5 py-0.5 text-[9px] font-bold text-white">Đang dùng</span>
+                          </div>
+                          <div class="mt-2 px-0.5">
+                            <div class="truncate text-xs font-semibold text-white">Cyber Rain</div>
+                            <div class="font-mono text-[10px] text-slate-400">1440p · 60 FPS</div>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          data-preset="orbital"
+                          class="preset-card group relative overflow-hidden rounded-xl border border-white/[0.12] bg-[#0E1525] p-2 text-left"
+                        >
+                          <div class="relative h-20 w-full overflow-hidden rounded-lg bg-gradient-to-br from-indigo-950 via-violet-900 to-fuchsia-950 sm:h-24">
+                            <div class="absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-violet-300/60 shadow-[0_0_24px_rgba(167,139,250,0.65)]"></div>
+                            <span class="absolute right-1.5 top-1.5 rounded bg-black/55 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-violet-200 backdrop-blur-sm">MP4</span>
+                            <span class="preset-active-badge hidden absolute bottom-1.5 left-1.5 rounded bg-sky-500/90 px-1.5 py-0.5 text-[9px] font-bold text-white">Đang dùng</span>
+                          </div>
+                          <div class="mt-2 px-0.5">
+                            <div class="truncate text-xs font-semibold text-white">Orbital Rings</div>
+                            <div class="font-mono text-[10px] text-slate-400">4K · 60 FPS</div>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          data-preset="synthwave"
+                          class="preset-card group relative overflow-hidden rounded-xl border border-white/[0.12] bg-[#0E1525] p-2 text-left"
+                        >
+                          <div class="relative h-20 w-full overflow-hidden rounded-lg bg-gradient-to-b from-[#1A103D] via-[#4C1D95] to-[#0EA5E9] sm:h-24">
+                            <div class="absolute bottom-3 left-1/2 h-8 w-8 -translate-x-1/2 rounded-full bg-gradient-to-t from-amber-400 via-pink-500 to-fuchsia-400 opacity-90"></div>
+                            <span class="absolute right-1.5 top-1.5 rounded bg-black/55 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-pink-200 backdrop-blur-sm">GIF</span>
+                            <span class="preset-active-badge hidden absolute bottom-1.5 left-1.5 rounded bg-sky-500/90 px-1.5 py-0.5 text-[9px] font-bold text-white">Đang dùng</span>
+                          </div>
+                          <div class="mt-2 px-0.5">
+                            <div class="truncate text-xs font-semibold text-white">Horizon Pulse</div>
+                            <div class="font-mono text-[10px] text-slate-400">1080p · Loop</div>
+                          </div>
+                        </button>
+                      </div>
+
+                      <!-- Bottom Inspector Strip inside Mockup -->
+                      <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#090D16]/65 px-3.5 py-2.5 text-[11px]">
+                        <div class="flex items-center gap-2 text-slate-300">
+                          <span class="text-slate-500">Đang phát:</span>
+                          <strong id="activePresetTitle" class="font-semibold text-white">Nebula Flow</strong>
+                          <span id="activePresetMeta" class="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[10px] text-sky-300">MP4 · 4K 60fps</span>
+                        </div>
+                        <div class="flex items-center gap-3 font-mono text-[10px] text-slate-400">
+                          <span>Âm lượng: 0%</span>
+                          <span class="text-slate-600">|</span>
+                          <span>Màn hình 1 &amp; 2</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Windows 11 Frosted Taskbar + Interactive System Tray -->
+              <div class="relative mt-6">
+                <!-- Popover System Tray Menu -->
+                <div
+                  id="trayPopover"
+                  class="hidden absolute bottom-14 right-2 z-30 w-60 rounded-2xl border border-white/15 bg-[#0F172A]/95 p-3 shadow-2xl backdrop-blur-xl"
+                >
+                  <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                    <span class="text-xs font-bold text-white">WallMotion Tray</span>
+                    <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-300">Hoạt động</span>
+                  </div>
+                  <div class="mt-2 space-y-1 text-xs text-slate-300">
+                    <button id="trayTogglePause" type="button" class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left hover:bg-white/10">
+                      <span>Tạm dừng / Tiếp tục</span>
+                      <span class="font-mono text-[10px] text-slate-400">Ctrl+Alt+P</span>
+                    </button>
+                    <button id="trayNextWallpaper" type="button" class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left hover:bg-white/10">
+                      <span>Đổi hình nền tiếp theo</span>
+                      <span class="font-mono text-[10px] text-slate-400">Next</span>
+                    </button>
+                    <div class="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] text-slate-400">
+                      <span>Tự dừng khi chạy pin</span>
+                      <span class="text-sky-400">Bật</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="win11-taskbar -mx-4 -mb-4 flex items-center justify-between px-4 py-2.5 sm:-mx-6 sm:-mb-6 sm:px-6 lg:-mx-8 lg:-mb-8 lg:px-8">
+                  <div class="hidden items-center gap-2 text-[11px] text-slate-400 sm:flex">
+                    <span class="font-mono text-sky-300">24°C</span>
+                    <span>Mát mẻ</span>
+                  </div>
+
+                  <!-- Centered Win11 Dock Icons -->
+                  <div class="mx-auto flex items-center gap-2 sm:mx-0" aria-hidden="true">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-sky-400">
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z" />
+                      </svg>
+                    </span>
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.05] text-slate-300">
+                      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                      </svg>
+                    </span>
+                    <span class="relative flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/25 ring-1 ring-sky-400/40">
+                      <svg class="h-4 w-4" viewBox="0 0 64 64" fill="none">
+                        <path d="M13 43L21.5 22L32 37.5L42.5 22L51 43" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span class="absolute -bottom-1 h-0.5 w-3.5 rounded-full bg-sky-400"></span>
+                    </span>
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.05] text-slate-400">
+                      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                    </span>
+                  </div>
+
+                  <!-- Right System Tray (Interactive!) -->
+                  <div class="flex items-center gap-2.5 text-[11px] text-slate-300">
+                    <button
+                      id="btnTrayTrigger"
+                      type="button"
+                      class="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/25 bg-sky-500/15 px-2 py-1 text-[10px] font-semibold text-sky-200 transition hover:bg-sky-500/25"
+                      title="Mở menu System Tray của WallMotion"
+                    >
+                      <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+                      <span>Tray</span>
+                    </button>
+                    <div class="hidden text-right font-mono text-[10px] leading-tight text-slate-300 sm:block">
+                      <div id="winClockTime">18:30</div>
+                      <div id="winClockDate" class="text-slate-500">25/12/2026</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         3. BENTO GRID TÍNH NĂNG
+         ======================================================================= -->
+    <section id="features" class="scroll-mt-24 py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <!-- Section Header -->
+        <div class="reveal max-w-2xl">
+          <span class="inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3 py-1 font-mono text-xs font-medium text-indigo-300">
+            KIẾN TRÚC HIỆU NĂNG CAO
+          </span>
+          <h2 class="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Đẹp mãn nhãn trên Desktop,
+            <span class="text-gradient-neon">gần như vô hình</span> khi bạn làm việc &amp; chơi game
+          </h2>
+          <p class="mt-3.5 text-base leading-relaxed text-slate-400">
+            Mọi thành phần trong WallMotion được tối ưu cho Windows 10/11: mượt mà ở 60 FPS nhưng vẫn giữ tài nguyên hệ thống ở mức thấp nhất.
+          </p>
+        </div>
+
+        <!-- Bento Grid (6 Cards, Asymmetric 3-Column Layout) -->
+        <div class="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <!-- Card 1 (Span 2): Auto-Pause Gaming & FPS Protection -->
+          <article class="bento-card reveal rounded-2xl p-6 sm:p-7 lg:col-span-2">
+            <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-start md:flex-col lg:flex-row">
+              <div class="max-w-md">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 to-sky-500/20 text-emerald-400 ring-1 ring-emerald-400/30">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <h3 class="mt-4 text-xl font-bold text-white">Tự động tạm dừng khi chơi game (Tối ưu FPS)</h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-slate-400">
+                  Ngay khi phát hiện game toàn màn hình, ứng dụng đồ họa nặng hoặc khi laptop chuyển sang chế độ dùng pin, WallMotion tự động ngắt giải mã video — giảm tiêu thụ GPU &amp; CPU về gần <strong class="text-emerald-400">0%</strong> để giữ trọn vẹn từng khung hình FPS.
+                </p>
+              </div>
+
+              <!-- Visual Resource Meter -->
+              <div class="w-full shrink-0 rounded-2xl border border-white/10 bg-[#090D16]/85 p-4 sm:w-64 md:w-full lg:w-64">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium text-slate-300">Chế độ Game Mode</span>
+                  <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-400">0% GPU</span>
+                </div>
+                <div class="mt-4 space-y-3">
+                  <div>
+                    <div class="flex justify-between font-mono text-[11px]">
+                      <span class="text-slate-400">Desktop (Phát 4K)</span>
+                      <span class="text-sky-300">1.6% GPU</span>
+                    </div>
+                    <div class="mt-1.5 h-2 rounded-full bg-slate-800">
+                      <div class="h-full w-[16%] rounded-full bg-gradient-to-r from-sky-400 to-indigo-500"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between font-mono text-[11px]">
+                      <span class="text-slate-400">Đang chơi Game</span>
+                      <span class="text-emerald-400">0.0% GPU</span>
+                    </div>
+                    <div class="mt-1.5 h-2 rounded-full bg-slate-800">
+                      <div class="h-full w-[2%] rounded-full bg-emerald-400"></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between border-t border-white/10 pt-2.5 text-[11px] text-slate-400">
+                    <span>Tự dừng khi dùng pin</span>
+                    <span class="font-semibold text-sky-300">Tích hợp sẵn</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Multi-Format Support (MP4 / WebM / GIF) -->
+          <article class="bento-card reveal reveal-delay-1 flex flex-col justify-between rounded-2xl p-6 sm:p-7">
+            <div>
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/20 to-blue-600/20 text-sky-400 ring-1 ring-sky-400/30">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-white">Hỗ trợ MP4, WebM &amp; GIF</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                Chỉ cần kéo thả file video hoặc ảnh động yêu thích vào ứng dụng. Hỗ trợ giải mã phần cứng DXVA2 giúp phát mượt 60 FPS không giật khung.
+              </p>
+            </div>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <span class="rounded-lg border border-sky-400/25 bg-sky-500/10 px-2.5 py-1 font-mono text-xs font-semibold text-sky-300">.MP4</span>
+              <span class="rounded-lg border border-indigo-400/25 bg-indigo-500/10 px-2.5 py-1 font-mono text-xs font-semibold text-indigo-300">.WebM</span>
+              <span class="rounded-lg border border-purple-400/25 bg-purple-500/10 px-2.5 py-1 font-mono text-xs font-semibold text-purple-300">.GIF</span>
+              <span class="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-xs text-slate-300">4K · 60fps</span>
+            </div>
+          </article>
+
+          <!-- Card 3: Lightweight & System Tray -->
+          <article class="bento-card reveal reveal-delay-1 flex flex-col justify-between rounded-2xl p-6 sm:p-7">
+            <div>
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/20 to-purple-600/20 text-violet-400 ring-1 ring-violet-400/30">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2" />
+                </svg>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-white">Nhẹ &amp; chạy ngầm System Tray</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                Thu gọn hoàn toàn xuống khay hệ thống khi không cần mở giao diện. Điều khiển nhanh Tạm dừng, Tắt tiếng hoặc Đổi hình nền chỉ bằng một cú nhấp chuột phải.
+              </p>
+            </div>
+            <div class="mt-5 flex items-center justify-between rounded-xl border border-white/10 bg-[#090D16]/75 px-3.5 py-2.5 font-mono text-xs">
+              <span class="text-slate-400">Mức RAM trung bình</span>
+              <span class="font-bold text-violet-300">~28 MB</span>
+            </div>
+          </article>
+
+          <!-- Card 4 (Span 2): Open Source WorkerW Architecture (Lively Reference) -->
+          <article class="bento-card reveal reveal-delay-2 rounded-2xl p-6 sm:p-7 lg:col-span-2">
+            <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center md:flex-col md:items-stretch lg:flex-row lg:items-center">
+              <div class="max-w-md">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/20 to-indigo-600/20 text-blue-400 ring-1 ring-blue-400/30">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                  </svg>
+                </div>
+                <h3 class="mt-4 text-xl font-bold text-white">Mã nguồn mở · Kiến trúc WorkerW chuẩn Lively</h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-slate-400">
+                  Tham khảo cơ chế tách lớp cửa sổ <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-sky-300">WorkerW</code> kinh điển từ dự án mã nguồn mở <strong class="text-slate-200">Lively Wallpaper</strong>. Lớp phát video được gắn trực tiếp ngay phía sau biểu tượng Desktop (<code class="font-mono text-xs text-indigo-300">SHELLDLL_DefView</code>) — không che khuất icon hay menu chuột phải.
+                </p>
+              </div>
+
+              <!-- Visual Layer Stack Diagram -->
+              <div class="w-full shrink-0 space-y-2 rounded-2xl border border-white/10 bg-[#090D16]/85 p-4 font-mono text-[11px] sm:w-64 md:w-full lg:w-64">
+                <div class="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-slate-300">
+                  <span>1. Desktop Icons</span>
+                  <span class="text-[10px] text-slate-500">DefView</span>
+                </div>
+                <div class="flex items-center justify-between rounded-lg border border-sky-400/40 bg-gradient-to-r from-blue-500/20 to-purple-500/20 px-3 py-2 font-semibold text-sky-200 shadow-sm shadow-sky-500/20">
+                  <span>2. WallMotion Engine</span>
+                  <span class="text-[10px] text-sky-300">WorkerW</span>
+                </div>
+                <div class="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-slate-400">
+                  <span>3. Windows Shell</span>
+                  <span class="text-[10px] text-slate-500">Progman</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 5: Multi-Monitor Support -->
+          <article class="bento-card reveal reveal-delay-2 flex flex-col justify-between rounded-2xl p-6 sm:p-7">
+            <div>
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 text-cyan-300 ring-1 ring-cyan-400/30">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-white">Hỗ trợ đa màn hình linh hoạt</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                Đặt hình nền riêng biệt cho từng màn hình, nhân bản đồng bộ hoặc kéo dài toàn dải (Span) cho góc setup 2–3 màn hình và màn hình Ultrawide.
+              </p>
+            </div>
+            <div class="mt-5 grid grid-cols-3 gap-2 text-center font-mono text-[10px] text-slate-300">
+              <div class="rounded-lg border border-white/10 bg-white/[0.04] py-1.5">Độc lập</div>
+              <div class="rounded-lg border border-sky-400/25 bg-sky-500/10 py-1.5 text-sky-300">Nhân bản</div>
+              <div class="rounded-lg border border-white/10 bg-white/[0.04] py-1.5">Span dài</div>
+            </div>
+          </article>
+
+          <!-- Card 6 (Span 2 on lg? Keep balanced 1+2 or 3-col): Free Forever & Zero Telemetry -->
+          <article class="bento-card reveal reveal-delay-3 rounded-2xl p-6 sm:p-7 md:col-span-1 lg:col-span-2">
+            <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-center md:flex-col md:items-stretch lg:flex-row lg:items-center">
+              <div class="max-w-lg">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-500/20 to-indigo-500/20 text-fuchsia-300 ring-1 ring-fuchsia-400/30">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                </div>
+                <h3 class="mt-4 text-xl font-bold text-white">Miễn phí 100%, không quảng cáo, hoạt động ngoại tuyến</h3>
+                <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                  Không khóa tính năng trả phí (paywall), không gắn phần mềm quảng cáo đi kèm trình cài đặt và tuyệt đối không gửi dữ liệu cá nhân ra ngoài. Toàn bộ mã nguồn công khai trên GitHub để cộng đồng tự do kiểm chứng.
+                </p>
+              </div>
+              <div class="grid shrink-0 grid-cols-2 gap-2.5 text-center sm:w-56 md:w-full lg:w-56">
+                <div class="rounded-xl border border-white/10 bg-[#090D16]/75 p-3">
+                  <div class="font-mono text-lg font-extrabold text-white">0₫</div>
+                  <div class="mt-0.5 text-[11px] text-slate-400">Miễn phí trọn đời</div>
+                </div>
+                <div class="rounded-xl border border-white/10 bg-[#090D16]/75 p-3">
+                  <div class="font-mono text-lg font-extrabold text-emerald-400">0%</div>
+                  <div class="mt-0.5 text-[11px] text-slate-400">Telemetry / Ads</div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         4. YÊU CẦU HỆ THỐNG & MÃ KIỂM TRA AN TOÀN (SHA-256)
+         ======================================================================= -->
+    <section id="requirements" class="scroll-mt-24 py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal max-w-2xl">
+          <span class="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-500/10 px-3 py-1 font-mono text-xs font-medium text-sky-300">
+            CẤU HÌNH &amp; BẢO MẬT
+          </span>
+          <h2 class="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Yêu cầu hệ thống &amp; Xác minh toàn vẹn file
+          </h2>
+          <p class="mt-3 text-base text-slate-400">
+            Chạy ổn định trên hầu hết máy tính Windows 10/11 hiện nay. Kiểm tra nhanh mã băm <strong class="font-mono text-slate-200">SHA-256</strong> để đảm bảo bộ cài nguyên bản chưa bị chỉnh sửa.
+          </p>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <!-- System Requirements Table -->
+          <div class="glass-card reveal overflow-hidden rounded-2xl lg:col-span-7">
+            <div class="flex items-center justify-between border-b border-white/10 px-6 py-4">
+              <div class="flex items-center gap-2.5">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15 text-sky-400 ring-1 ring-sky-400/25">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                  </svg>
+                </span>
+                <h3 class="text-base font-bold text-white">Cấu hình yêu cầu</h3>
+              </div>
+              <span class="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[11px] text-slate-300">
+                x64 Architecture
+              </span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead>
+                  <tr class="border-b border-white/10 bg-white/[0.02] text-xs uppercase tracking-wider text-slate-400">
+                    <th scope="col" class="px-6 py-3.5 font-semibold">Thành phần</th>
+                    <th scope="col" class="px-6 py-3.5 font-semibold">Tối thiểu</th>
+                    <th scope="col" class="px-6 py-3.5 font-semibold">Khuyến nghị</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/[0.06] text-slate-300">
+                  <tr class="transition hover:bg-white/[0.02]">
+                    <td class="px-6 py-4 font-medium text-white">Hệ điều hành</td>
+                    <td class="px-6 py-4">Windows 10 (1903+) 64-bit</td>
+                    <td class="px-6 py-4 text-sky-300">Windows 11 64-bit (22H2 / 24H2)</td>
+                  </tr>
+                  <tr class="transition hover:bg-white/[0.02]">
+                    <td class="px-6 py-4 font-medium text-white">Bộ xử lý (CPU)</td>
+                    <td class="px-6 py-4">Intel Core i3 / Ryzen 3</td>
+                    <td class="px-6 py-4">Intel Core i5 / Ryzen 5 trở lên</td>
+                  </tr>
+                  <tr class="transition hover:bg-white/[0.02]">
+                    <td class="px-6 py-4 font-medium text-white">Bộ nhớ (RAM)</td>
+                    <td class="px-6 py-4">4 GB (app dùng ~28 MB)</td>
+                    <td class="px-6 py-4">8 GB trở lên</td>
+                  </tr>
+                  <tr class="transition hover:bg-white/[0.02]">
+                    <td class="px-6 py-4 font-medium text-white">Đồ họa (GPU)</td>
+                    <td class="px-6 py-4">Hỗ trợ DirectX 11</td>
+                    <td class="px-6 py-4">GPU giải mã phần cứng H.264 / VP9</td>
+                  </tr>
+                  <tr class="transition hover:bg-white/[0.02]">
+                    <td class="px-6 py-4 font-medium text-white">Dung lượng trống</td>
+                    <td class="px-6 py-4">100 MB trống trên ổ đĩa</td>
+                    <td class="px-6 py-4">500 MB+ (để lưu video cá nhân)</td>
+                  </tr>
+                  <tr class="transition hover:bg-white/[0.02]">
+                    <td class="px-6 py-4 font-medium text-white">Thư viện đi kèm</td>
+                    <td class="px-6 py-4" colspan="2">
+                      Đã tích hợp sẵn trong file <code class="font-mono text-xs text-sky-300">.exe</code> — không cần cài codec rời
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SHA-256 Checksum Security Box -->
+          <div id="sha256-box" class="glass-card reveal reveal-delay-1 flex flex-col justify-between rounded-2xl p-6 lg:col-span-5">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-400/30">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <h3 class="text-base font-bold text-white">Mã kiểm tra SHA-256</h3>
+                    <p class="text-xs text-slate-400">Đối chiếu tính toàn vẹn gói cài đặt</p>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-300">
+                  An toàn
+                </span>
+              </div>
+
+              <!-- File Metadata -->
+              <div class="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-white/10 bg-[#090D16]/75 p-3.5 text-xs">
+                <div>
+                  <div class="text-slate-500">Tên tệp tin</div>
+                  <div data-file-name class="mt-0.5 truncate font-mono font-semibold text-slate-200">WallMotion-Setup-v1.0.0.exe</div>
+                </div>
+                <div>
+                  <div class="text-slate-500">Phiên bản &amp; Dung lượng</div>
+                  <div class="mt-0.5 font-mono font-semibold text-sky-300">
+                    <span data-app-version>v1.0.0</span> · <span data-file-size>28.4 MB</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SHA-256 Hash Display + Copy Button -->
+              <div class="mt-4">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium text-slate-300">Chuỗi băm SHA-256 chính thức</span>
+                  <button
+                    id="btnCopySha"
+                    type="button"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/25 hover:text-white"
+                  >
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span id="copyShaLabel">Copy SHA-256</span>
+                  </button>
+                </div>
+                <div class="mt-2 rounded-xl border border-white/10 bg-[#060911] p-3.5">
+                  <code id="sha256Display" class="block break-all font-mono text-xs leading-relaxed text-emerald-300 select-all">
+                    e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+                  </code>
+                </div>
+              </div>
+
+              <!-- Quick PowerShell Verify Snippet -->
+              <div class="mt-4">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-400">Kiểm tra nhanh bằng Windows PowerShell:</span>
+                  <button
+                    id="btnCopyPsCmd"
+                    type="button"
+                    class="text-xs font-medium text-indigo-300 transition hover:text-indigo-200"
+                  >
+                    Copy lệnh
+                  </button>
+                </div>
+                <pre class="mt-1.5 overflow-x-auto rounded-xl border border-white/10 bg-[#060911] px-3.5 py-2.5 font-mono text-[11px] text-slate-300"><code id="psVerifyCmd">Get-FileHash -Algorithm SHA256 .\WallMotion-Setup-v1.0.0.exe</code></pre>
+              </div>
+            </div>
+
+            <div class="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-slate-400">
+              <span>So khớp kết quả trả về với chuỗi phía trên</span>
+              <a
+                data-releases-link
+                href="#releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium text-sky-300 hover:underline"
+              >
+                GitHub Releases →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         5. HƯỚNG DẪN CÀI ĐẶT & XỬ LÝ WINDOWS SMARTSCREEN
+         ======================================================================= -->
+    <section id="install" class="scroll-mt-24 py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal max-w-2xl">
+          <span class="inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 font-mono text-xs font-medium text-violet-300">
+            CÀI ĐẶT TRONG 60 GIÂY
+          </span>
+          <h2 class="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Hướng dẫn cài đặt &amp; Xử lý Windows SmartScreen
+          </h2>
+          <p class="mt-3 text-base text-slate-400">
+            Chỉ 3 bước đơn giản để kích hoạt hình nền động. Kèm hướng dẫn xác nhận an toàn nếu Windows Defender hiển thị hộp thoại SmartScreen.
+          </p>
+        </div>
+
+        <!-- 3-Step Install Cards -->
+        <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div class="glass-card reveal rounded-2xl p-6">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 font-mono text-sm font-bold text-white shadow-lg shadow-blue-600/30">
+                01
+              </span>
+              <span class="font-mono text-[11px] text-slate-500">Bước 1 / 3</span>
+            </div>
+            <h3 class="mt-5 text-lg font-bold text-white">Tải bộ cài Windows (.exe)</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">
+              Nhấn nút <strong class="text-slate-200">Tải về cho Windows</strong> để lưu tệp
+              <code data-file-name class="font-mono text-xs text-sky-300">WallMotion-Setup-v1.0.0.exe</code> về máy tính. Bạn có thể đối chiếu mã SHA-256 ở mục trên nếu muốn.
+            </p>
+          </div>
+
+          <div class="glass-card reveal reveal-delay-1 rounded-2xl p-6">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 font-mono text-sm font-bold text-white shadow-lg shadow-indigo-600/30">
+                02
+              </span>
+              <span class="font-mono text-[11px] text-slate-500">Bước 2 / 3</span>
+            </div>
+            <h3 class="mt-5 text-lg font-bold text-white">Mở file &amp; qua SmartScreen</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">
+              Nhấp đúp tệp <code class="font-mono text-xs text-slate-200">.exe</code> để cài đặt. Nếu xuất hiện bảng màu xanh <em>Windows protected your PC</em>, chọn <strong class="text-sky-300">More info</strong> → <strong class="text-sky-300">Run anyway</strong>.
+            </p>
+          </div>
+
+          <div class="glass-card reveal reveal-delay-2 rounded-2xl p-6">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-purple-600 font-mono text-sm font-bold text-white shadow-lg shadow-purple-600/30">
+                03
+              </span>
+              <span class="font-mono text-[11px] text-slate-500">Bước 3 / 3</span>
+            </div>
+            <h3 class="mt-5 text-lg font-bold text-white">Kéo thả video &amp; tận hưởng</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">
+              Mở WallMotion, kéo thả bất kỳ file <strong class="text-slate-200">MP4, WebM hoặc GIF</strong> nào vào thư viện và nhấn <em>Áp dụng</em>. Ứng dụng sẽ tự chạy gọn gàng ở System Tray.
+            </p>
+          </div>
+        </div>
+
+        <!-- Visual SmartScreen Guide Callout -->
+        <div class="glass-card reveal reveal-delay-2 mt-6 overflow-hidden rounded-2xl border-amber-400/20 p-6 sm:p-8">
+          <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+            <!-- Left Explanation -->
+            <div class="lg:col-span-7">
+              <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span>Lưu ý về Windows Defender SmartScreen</span>
+              </div>
+              <h3 class="mt-4 text-xl font-bold text-white">
+                Tại sao Windows hiện cảnh báo khi chạy file <code class="font-mono text-sky-300">.exe</code>?
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-slate-300">
+                Vì WallMotion là ứng dụng mã nguồn mở cộng đồng miễn phí và tệp <code class="font-mono text-xs text-sky-300">.exe</code> hiện chưa mua chứng chỉ ký số thương mại (EV Code Signing Certificate), Windows SmartScreen sẽ mặc định hiển thị thông báo <em>“Unknown publisher”</em> cho các file phát hành mới.
+              </p>
+              <ol class="mt-4 space-y-2.5 text-sm text-slate-300">
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-500/20 font-mono text-[11px] font-bold text-sky-300">1</span>
+                  <span>Tại cửa sổ cảnh báo xanh, nhấn vào dòng chữ <strong class="text-white underline decoration-sky-400 underline-offset-2">More info</strong> (Thông tin thêm).</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-500/20 font-mono text-[11px] font-bold text-sky-300">2</span>
+                  <span>Kiểm tra tên tệp khớp <code data-file-name class="font-mono text-xs text-sky-300">WallMotion-Setup-v1.0.0.exe</code>, sau đó nhấn nút <strong class="text-white">Run anyway</strong> (Vẫn chạy).</span>
+                </li>
+              </ol>
+            </div>
+
+            <!-- Right Realistic SmartScreen Dialog Visual -->
+            <div class="lg:col-span-5">
+              <div class="rounded-xl border border-blue-400/35 bg-[#005A9E] p-5 text-white shadow-2xl shadow-blue-950/60">
+                <div class="flex items-center justify-between text-[11px] text-blue-100/80">
+                  <span>Microsoft Defender SmartScreen</span>
+                  <span aria-hidden="true">✕</span>
+                </div>
+                <div class="mt-3 text-lg font-semibold leading-snug">Windows protected your PC</div>
+                <p class="mt-2 text-xs leading-relaxed text-blue-100/90">
+                  Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.
+                </p>
+
+                <!-- Highlight Step 1 -->
+                <div class="mt-3 flex items-center gap-2">
+                  <span class="inline-flex items-center rounded border border-amber-300/80 bg-amber-400/20 px-2 py-0.5 text-xs font-semibold text-white underline underline-offset-2">
+                    More info
+                  </span>
+                  <span class="rounded bg-black/30 px-1.5 py-0.5 font-mono text-[10px] text-amber-200">← Bước 1</span>
+                </div>
+
+                <div class="mt-3 rounded bg-black/20 px-3 py-2 font-mono text-[11px] text-blue-100">
+                  <div>App: <span data-file-name>WallMotion-Setup-v1.0.0.exe</span></div>
+                  <div class="text-blue-200/75">Publisher: Unknown publisher</div>
+                </div>
+
+                <!-- Highlight Step 2 -->
+                <div class="mt-4 flex items-center justify-end gap-2.5">
+                  <div class="relative">
+                    <span class="inline-flex items-center rounded border-2 border-emerald-300 bg-white/20 px-3.5 py-1.5 text-xs font-bold text-white shadow-lg shadow-emerald-900/40">
+                      Run anyway
+                    </span>
+                    <span class="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-emerald-500 px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-950">
+                      Bước 2
+                    </span>
+                  </div>
+                  <span class="inline-flex items-center rounded border border-white/30 bg-white/10 px-3.5 py-1.5 text-xs text-white/80">
+                    Don't run
+                  </span>
+                </div>
+                <div class="h-3"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         6. CHANGELOG / LỊCH SỬ PHIÊN BẢN
+         ======================================================================= -->
+    <section id="changelog" class="scroll-mt-24 py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3 py-1 font-mono text-xs font-medium text-indigo-300">
+              LỊCH SỬ CẬP NHẬT
+            </span>
+            <h2 class="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Changelog &amp; Các phiên bản phát hành
+            </h2>
+            <p class="mt-3 text-base text-slate-400">
+              Theo dõi từng bản cập nhật mới nhất của WallMotion và tải trực tiếp phiên bản phù hợp.
+            </p>
+          </div>
+          <a
+            data-releases-link
+            href="#releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 self-start rounded-xl border border-white/10 bg-[#111827] px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-indigo-400/40 hover:text-white sm:self-auto"
+          >
+            <span>Tất cả bản phát hành trên GitHub</span>
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- Dynamic Release Cards Container (Rendered from RELEASES in app.js) -->
+        <div id="changelogList" class="mt-10 space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         7. FAQ (CÂU HỎI THƯỜNG GẶP)
+         ======================================================================= -->
+    <section id="faq" class="scroll-mt-24 py-20 lg:py-24">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center">
+          <span class="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-500/10 px-3 py-1 font-mono text-xs font-medium text-sky-300">
+            GIẢI ĐÁP THẮC MẮC
+          </span>
+          <h2 class="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Câu hỏi thường gặp (FAQ)
+          </h2>
+        </div>
+
+        <div class="reveal reveal-delay-1 mt-10 space-y-3.5">
+          <details class="faq-item glass-card group rounded-2xl p-5 sm:p-6" open>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-white">
+              <span>Chạy hình nền động có làm tụt FPS khi chơi game không?</span>
+              <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <p class="mt-3.5 text-sm leading-relaxed text-slate-400">
+              Không. WallMotion tích hợp bộ phát hiện cửa sổ toàn màn hình và ứng dụng đang hoạt động phía trước. Ngay khi bạn mở game (Fullscreen hoặc Borderless), trình phát hình nền sẽ tự động tạm dừng hoàn toàn — mức sử dụng GPU &amp; CPU giảm xuống ~0% để giữ nguyên hiệu năng chơi game.
+            </p>
+          </details>
+
+          <details class="faq-item glass-card group rounded-2xl p-5 sm:p-6">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-white">
+              <span>Tại sao Windows SmartScreen cảnh báo file .exe không rõ nguồn gốc?</span>
+              <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <p class="mt-3.5 text-sm leading-relaxed text-slate-400">
+              Windows SmartScreen thường hiện cảnh báo cho các tệp <code class="font-mono text-xs text-sky-300">.exe</code> chưa ký bằng chứng chỉ thương mại trả phí (EV Code Signing). Bạn có thể yên tâm bằng cách kiểm tra mã băm <strong class="text-slate-200">SHA-256</strong> của tệp tải về hoặc trực tiếp kiểm tra &amp; tự build từ mã nguồn công khai trên GitHub.
+            </p>
+          </details>
+
+          <details class="faq-item glass-card group rounded-2xl p-5 sm:p-6">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-white">
+              <span>WallMotion hỗ trợ những định dạng tệp hình nền nào?</span>
+              <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <p class="mt-3.5 text-sm leading-relaxed text-slate-400">
+              Phiên bản hiện tại hỗ trợ đầy đủ video <strong class="text-slate-200">MP4</strong> (H.264/HEVC), <strong class="text-slate-200">WebM</strong> (VP8/VP9) và ảnh động <strong class="text-slate-200">GIF</strong> ở độ phân giải lên tới 4K 60 FPS, hỗ trợ lặp mượt (seamless loop) và tùy chọn tắt/bật âm thanh.
+            </p>
+          </details>
+
+          <details class="faq-item glass-card group rounded-2xl p-5 sm:p-6">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-white">
+              <span>Ứng dụng có hoạt động trên Windows 11 bản cập nhật mới nhất (24H2) không?</span>
+              <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <p class="mt-3.5 text-sm leading-relaxed text-slate-400">
+              Có. WallMotion tham khảo cơ chế gắn lớp <code class="font-mono text-xs text-sky-300">WorkerW</code> cập nhật từ kiến trúc <em>Lively Wallpaper core-separation</em>, tương thích cả Windows 10 (1903+) lẫn cơ chế <em>Raised Desktop</em> mới trên Windows 11 24H2.
+            </p>
+          </details>
+
+          <details class="faq-item glass-card group rounded-2xl p-5 sm:p-6">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-white">
+              <span>WallMotion có thu thập dữ liệu hay yêu cầu kết nối Internet không?</span>
+              <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <p class="mt-3.5 text-sm leading-relaxed text-slate-400">
+              Hoàn toàn không. WallMotion hoạt động 100% ngoại tuyến trên máy tính của bạn, không yêu cầu tài khoản, không chứa quảng cáo và không thu thập bất kỳ dữ liệu phân tích hay telemetry nào.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         FINAL DOWNLOAD CTA BANNER
+         ======================================================================= -->
+    <section class="pb-20 pt-6 lg:pb-28">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal relative overflow-hidden rounded-3xl border border-indigo-400/25 bg-gradient-to-br from-[#131C31] via-[#111827] to-[#1A1333] p-8 text-center shadow-2xl shadow-indigo-950/50 sm:p-12">
+          <div class="pointer-events-none absolute -top-24 left-1/2 h-48 w-96 -translate-x-1/2 rounded-full bg-indigo-500/25 blur-3xl" aria-hidden="true"></div>
+          <h2 class="relative text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Sẵn sàng làm mới góc máy Windows của bạn?
+          </h2>
+          <p class="relative mx-auto mt-3 max-w-xl text-sm text-slate-300 sm:text-base">
+            Tải xuống <strong class="text-white">WallMotion <span data-app-version>v1.0.0</span></strong> miễn phí ngay hôm nay — gọn nhẹ, mã nguồn mở và hoàn toàn không quảng cáo.
+          </p>
+          <div class="relative mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <a
+              data-download-link
+              href="#download"
+              class="btn-neon inline-flex w-full items-center justify-center gap-2.5 rounded-2xl px-7 py-4 text-sm font-bold text-white sm:w-auto"
+            >
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 19h16" />
+              </svg>
+              <span>Tải về cho Windows (.exe) · <span data-file-size>28.4 MB</span></span>
+            </a>
+            <a
+              data-releases-link
+              href="#releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.05] px-6 py-4 text-sm font-semibold text-slate-200 transition hover:bg-white/[0.1] hover:text-white sm:w-auto"
+            >
+              <span>Xem GitHub Releases</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       8. FOOTER
+       ========================================================================= -->
+  <footer class="border-t border-white/10 bg-[#060911]/90">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-10 md:grid-cols-12">
+        <!-- Brand & Privacy Pledge -->
+        <div class="md:col-span-5">
+          <a href="#top" class="inline-flex items-center gap-2.5">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#111827] ring-1 ring-white/15">
+              <svg class="h-5 w-5" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M13 43L21.5 22L32 37.5L42.5 22L51 43" stroke="#38BDF8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="32" cy="15.5" r="3.6" fill="#A855F7" />
+              </svg>
+            </span>
+            <span class="text-base font-extrabold text-white">WallMotion</span>
+          </a>
+          <p class="mt-3 max-w-sm text-sm leading-relaxed text-slate-400">
+            Ứng dụng hình nền động mã nguồn mở cho Windows 10/11 — biến video MP4, WebM và GIF thành màn hình Desktop sống động, tối ưu hiệu năng chơi game.
+          </p>
+          <div class="mt-4 inline-flex items-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Cam kết quyền riêng tư: 100% ngoại tuyến, không thu thập dữ liệu người dùng.</span>
+          </div>
+        </div>
+
+        <!-- Product Links -->
+        <div class="md:col-span-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Điều hướng</h3>
+          <ul class="mt-4 space-y-2.5 text-sm text-slate-400">
+            <li><a href="#features" class="transition hover:text-white">Tính năng nổi bật</a></li>
+            <li><a href="#requirements" class="transition hover:text-white">Yêu cầu hệ thống &amp; SHA-256</a></li>
+            <li><a href="#install" class="transition hover:text-white">Hướng dẫn cài đặt</a></li>
+            <li><a href="#changelog" class="transition hover:text-white">Lịch sử phiên bản</a></li>
+            <li><a href="#faq" class="transition hover:text-white">Câu hỏi thường gặp</a></li>
+          </ul>
+        </div>
+
+        <!-- Open Source & Releases -->
+        <div class="md:col-span-4">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Mã nguồn &amp; Phát hành</h3>
+          <ul class="mt-4 space-y-2.5 text-sm text-slate-400">
+            <li>
+              <a data-releases-link href="#releases" target="_blank" rel="noopener noreferrer" class="transition hover:text-sky-300">
+                GitHub Releases (Tải file .exe)
+              </a>
+            </li>
+            <li>
+              <a data-github-link href="#github" target="_blank" rel="noopener noreferrer" class="transition hover:text-sky-300">
+                Kho mã nguồn GitHub
+              </a>
+            </li>
+            <li>
+              <a data-issues-link href="#issues" target="_blank" rel="noopener noreferrer" class="transition hover:text-sky-300">
+                Báo lỗi &amp; Góp ý (GitHub Issues)
+              </a>
+            </li>
+          </ul>
+          <p class="mt-5 text-xs leading-relaxed text-slate-500">
+            Kiến trúc lớp nền <code class="font-mono text-slate-400">WorkerW</code> lấy cảm hứng nghiên cứu từ dự án mã nguồn mở Lively Wallpaper.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row">
+        <p>© <span id="currentYear">2026</span> WallMotion Project. Phát hành theo giấy phép mã nguồn mở.</p>
+        <p class="font-mono text-slate-400">
+          Phiên bản hiện tại: <span data-app-version class="text-sky-300">v1.0.0</span> · Windows 10/11 x64
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-3 rounded-2xl border border-sky-400/30 bg-[#111827]/95 px-4 py-3 text-xs font-medium text-slate-100 shadow-2xl shadow-black/70 backdrop-blur-xl"
+  >
+    <span id="toastIcon" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
+      <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+    </span>
+    <span id="toastMessage" class="leading-relaxed">Đã sao chép vào bộ nhớ tạm!</span>
+  </div>
+
+  <!-- Placeholder Release Setup Helper Modal (chỉ hiện khi chưa điền DOWNLOAD_URL thật) -->
+  <div
+    id="setupModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="setupModalTitle"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+  >
+    <div class="w-full max-w-md rounded-2xl border border-indigo-400/30 bg-[#111827] p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-400/30">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+          <h3 id="setupModalTitle" class="text-base font-bold text-white">Chưa gắn link GitHub Release thật</h3>
+        </div>
+        <button id="btnCloseSetupModal" type="button" aria-label="Đóng hộp thoại" class="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white">✕</button>
+      </div>
+      <p class="mt-3 text-sm leading-relaxed text-slate-300">
+        Hiện nút tải đang sử dụng đường dẫn mẫu. Sau khi build tệp <code class="font-mono text-xs text-sky-300">.exe</code> và upload lên GitHub Releases, bạn chỉ cần mở <code class="font-mono text-xs text-indigo-300">web/app.js</code> và cập nhật 4 biến ở ngay đầu file:
+      </p>
+      <pre class="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-[#090D16] p-3 font-mono text-[11px] leading-relaxed text-sky-300"><code>DOWNLOAD_URL
+APP_VERSION
+FILE_SIZE
+SHA256_HASH</code></pre>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="btnCloseSetupModalOk" type="button" class="btn-neon rounded-xl px-4 py-2 text-xs font-semibold text-white">
+          Đã hiểu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

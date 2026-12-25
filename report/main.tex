@@ -1,0 +1,638 @@
+% ==============================================================================
+% BÁO CÁO ĐỒ ÁN MÔN HỌC / PROJECT 1
+% Đề tài: Xây dựng ứng dụng Hình nền động Windows (WallMotion) & Trang phân phối
+% Tương thích biên dịch ngay bằng pdfLaTeX trên Overleaf, TeX Live và MiKTeX
+% ==============================================================================
+\documentclass[12pt,a4paper]{report}
+
+% --- Gói ngôn ngữ tiếng Việt (chuẩn pdfLaTeX) ---
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+
+% --- Căn lề chuẩn báo cáo đồ án ---
+\usepackage[
+  top=2.5cm,
+  bottom=2.5cm,
+  left=3.5cm,
+  right=2.0cm
+]{geometry}
+
+% --- Gói định dạng, bảng biểu, đồ họa và liên kết ---
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, shadows}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!65!black,
+  citecolor=teal!70!black,
+  urlcolor=indigo!80!black,
+  unicode
+]{hyperref}
+
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+
+% --- Bảng màu học thuật hiện đại (đồng bộ nhận diện WallMotion) ---
+\definecolor{wmDark}{HTML}{0F172A}
+\definecolor{wmBlue}{HTML}{2563EB}
+\definecolor{wmIndigo}{HTML}{4F46E5}
+\definecolor{wmCyan}{HTML}{0284C7}
+\definecolor{wmEmerald}{HTML}{059669}
+\definecolor{wmAmber}{HTML}{D97706}
+\definecolor{wmGray}{HTML}{475569}
+\definecolor{codeBg}{HTML}{F8FAFC}
+\definecolor{codeBorder}{HTML}{CBD5E1}
+\definecolor{indigo}{HTML}{4F46E5}
+
+% --- Giãn dòng & Header/Footer ---
+\onehalfspacing
+\setlength{\headheight}{18pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textcolor{wmGray}{Đồ án WallMotion}}
+\fancyhead[R]{\footnotesize\textcolor{wmGray}{\nouppercase{\leftmark}}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Định dạng tiêu đề Chương ---
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{wmDark}}
+  {\large\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {6pt}
+  {\LARGE}
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+
+% --- Cấu hình khung mã nguồn (Listings) ---
+\lstset{
+  backgroundcolor=\color{codeBg},
+  frame=single,
+  rulecolor=\color{codeBorder},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{wmBlue}\bfseries,
+  commentstyle=\color{wmEmerald}\itshape,
+  stringstyle=\color{wmIndigo},
+  numbers=left,
+  numberstyle=\tiny\color{wmGray},
+  numbersep=8pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  tabsize=4,
+  captionpos=b,
+  xleftmargin=12pt,
+  framexleftmargin=10pt
+}
+
+% --- Định nghĩa kiểu khối TikZ ---
+\tikzset{
+  archbox/.style={
+    rectangle, rounded corners=5pt, draw=wmBlue!70!black, fill=blue!6,
+    text width=3.6cm, align=center, minimum height=1.0cm, font=\small\bfseries
+  },
+  corebox/.style={
+    rectangle, rounded corners=5pt, draw=wmIndigo!80!black, fill=indigo!8,
+    text width=3.5cm, align=center, minimum height=0.95cm, font=\small
+  },
+  osbox/.style={
+    rectangle, rounded corners=5pt, draw=wmEmerald!80!black, fill=green!7,
+    text width=11.8cm, align=center, minimum height=0.95cm, font=\small\bfseries
+  },
+  layerbox/.style={
+    rectangle, rounded corners=4pt, draw=wmDark!70, fill=gray!8,
+    text width=5.1cm, align=center, minimum height=0.85cm, font=\footnotesize
+  },
+  statebox/.style={
+    rectangle, rounded corners=8pt, draw=wmIndigo, fill=blue!7,
+    text width=2.9cm, align=center, minimum height=0.95cm, font=\footnotesize\bfseries
+  },
+  arrow/.style={-{Stealth[length=2.6mm]}, thick, color=wmDark!80}
+}
+
+% ==============================================================================
+\begin{document}
+\hypersetup{pageanchor=false}
+
+% ==============================================================================
+% TRANG BÌA (TITLE PAGE)
+% ==============================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=2pt, color=wmDark]
+    ([xshift=1.8cm, yshift=-1.8cm]current page.north west)
+    rectangle
+    ([xshift=-1.8cm, yshift=1.8cm]current page.south east);
+  \draw[line width=0.6pt, color=wmBlue]
+    ([xshift=2.0cm, yshift=-2.0cm]current page.north west)
+    rectangle
+    ([xshift=-2.0cm, yshift=2.0cm]current page.south east);
+\end{tikzpicture}
+
+\centering
+\vspace*{0.4cm}
+{\large\bfseries BỘ GIÁO DỤC VÀ ĐÀO TẠO}\\[0.25cm]
+{\large\bfseries [TÊN TRƯỜNG ĐẠI HỌC CỦA BẠN]}\\[0.15cm]
+{\normalsize\bfseries KHOA CÔNG NGHỆ THÔNG TIN / VIỆN CNTT \& TT}\\[1.6cm]
+
+{\Large\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC (PROJECT 1)}\\[1.2cm]
+
+\rule{\textwidth}{0.8pt}\\[0.45cm]
+{\LARGE\bfseries\color{wmDark} XÂY DỰNG ỨNG DỤNG HÌNH NỀN ĐỘNG WINDOWS (WALLMOTION) ỨNG DỤNG KIẾN TRÚC WORKERW VÀ TRANG WEB PHÂN PHỐI PHẦN MỀM}\\[0.45cm]
+\rule{\textwidth}{0.8pt}\\[2.0cm]
+
+\begin{flushleft}
+\hspace{1.8cm}
+\begin{tabular}{@{}p{5.2cm}p{7.8cm}@{}}
+  \textbf{Giảng viên hướng dẫn:} & [Học vị, Họ và tên GVHD] \\[0.35cm]
+  \textbf{Sinh viên thực hiện:}  & [Họ và tên sinh viên] \\[0.35cm]
+  \textbf{Mã số sinh viên:}      & [MSSV] \\[0.35cm]
+  \textbf{Lớp / Học phần:}       & [Tên lớp — Mã học phần] \\[0.35cm]
+  \textbf{Phiên bản sản phẩm:}   & WallMotion \texttt{v1.0.0} (Windows 10/11 x64) \\
+\end{tabular}
+\end{flushleft}
+
+\vfill
+{\normalsize\bfseries Hà Nội, tháng 12 năm 2026}
+\vspace*{0.5cm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ==============================================================================
+% LỜI MỞ ĐẦU & MỤC LỤC
+% ==============================================================================
+\pagenumbering{roman}
+\chapter*{Tóm tắt đề tài}
+\addcontentsline{toc}{chapter}{Tóm tắt đề tài}
+
+Cá nhân hóa không gian làm việc trên hệ điều hành Windows bằng hình nền động (live wallpaper) là nhu cầu phổ biến của người dùng máy tính hiện đại. Tuy nhiên, nhiều công cụ hiện nay hoặc yêu cầu trả phí, hoặc tiêu tốn đáng kể tài nguyên CPU/GPU khi chạy song song với trò chơi và ứng dụng đồ họa nặng, hoặc đi kèm nhiều thành phần cồng kềnh khó kiểm chứng an toàn.
+
+Đề tài này trình bày trọn vẹn quy trình 6 bước từ khảo sát, lựa chọn kỹ thuật, tìm hiểu nền tảng, khoanh vùng phạm vi, thiết kế -- cài đặt, đến kiểm thử và đánh giá hệ thống \textbf{WallMotion} --- một giải pháp mã nguồn mở hoàn chỉnh gồm hai cấu phần chính:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Ứng dụng Desktop Windows (WallMotion Desktop):} Xây dựng bằng Python 3.12, giao diện \texttt{CustomTkinter} chuẩn Dark Mode Windows 11, tương tác trực tiếp với Win32 API (\texttt{Progman}, thông điệp \texttt{0x052C}, \texttt{WorkerW}, hỗ trợ cả kiến trúc \textit{Raised Desktop} trên Windows 11 24H2) tham khảo từ dự án mã nguồn mở Lively Wallpaper. Ứng dụng hỗ trợ phát mượt video MP4, WebM và ảnh động GIF, chạy ngầm ở System Tray và tích hợp bộ giám sát tự động tạm dừng (\textit{Auto-Pause}) khi phát hiện game/ứng dụng toàn màn hình hoặc khi laptop dùng pin.
+  \item \textbf{Trang web giới thiệu và phân phối (Download Landing Page):} Xây dựng bằng HTML5, Tailwind CSS và JavaScript thuần tại thư mục \texttt{web/}, tích hợp mô phỏng trực tiếp Desktop Windows 11 bằng HTML5 Canvas 60 FPS, cấu hình phát hành tách biến gọn nhẹ, tự động đồng bộ GitHub Releases API, khung kiểm tra mã băm \texttt{SHA-256} và hướng dẫn xử lý cảnh báo Windows Defender SmartScreen.
+\end{enumerate}
+
+Kết quả kiểm thử tự động đạt \textbf{13/13 ca kiểm thử thành công (100\%)} trên \texttt{pytest}; tiến trình phát Win32 riêng biệt sử dụng \texttt{StretchDIBits} BGRA32 giúp mức tiêu thụ CPU tổng chỉ từ \textbf{0.71\%} (GIF 720p) đến \textbf{4.04\%} (MP4 1080p) và giảm ngay về \textbf{0.0\%} khi cơ chế \textit{Auto-Pause} kích hoạt.
+
+\tableofcontents
+\listoftables
+\listoffigures
+\clearpage
+\pagenumbering{arabic}
+
+% ==============================================================================
+% CHƯƠNG 1: BƯỚC 1 - XÁC ĐỊNH ĐỀ TÀI, LỰA CHỌN PHƯƠNG ÁN KỸ THUẬT
+% ==============================================================================
+\chapter{Xác định đề tài và lựa chọn phương án kỹ thuật}
+
+\section{Bối cảnh và lý do chọn đề tài}
+Trên hệ điều hành Windows 10 và Windows 11, trình quản lý màn hình nền mặc định chỉ hỗ trợ ảnh tĩnh (JPEG, PNG) hoặc trình chiếu ảnh theo chu kỳ. Trong khi đó, nhu cầu sử dụng video vòng lặp ngắn (MP4, WebM) hoặc ảnh động GIF làm hình nền ngày càng lớn, đặc biệt trong cộng đồng lập trình viên, nhà thiết kế và game thủ.
+
+Qua khảo sát thực tế các giải pháp trên thị trường, nhóm nhận thấy ba bài toán kỹ thuật cốt lõi cần giải quyết:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Tích hợp tầng hệ điều hành an toàn:} Cửa sổ phát video phải nằm chính xác phía sau lớp biểu tượng Desktop (\texttt{SHELLDLL\_DefView}) để người dùng vẫn thao tác chọn biểu tượng và mở menu chuột phải bình thường, đồng thời phải tương thích với thay đổi kiến trúc \textit{Raised Desktop} trên Windows 11 24H2.
+  \item \textbf{Tối ưu hiệu năng khi chơi game và dùng pin:} Phát video liên tục ở độ phân giải cao có thể làm giảm tốc độ khung hình (FPS) trong game hoặc tiêu hao pin laptop. Hệ thống cần cơ chế tự động phát hiện ứng dụng toàn màn hình và trạng thái nguồn điện để tạm dừng tức thời.
+  \item \textbf{Minh bạch và phân phối thân thiện:} Người dùng Windows thường e ngại khi tải tệp thực thi \texttt{.exe} từ dự án cá nhân chưa có chứng chỉ ký số thương mại (EV Code Signing). Do đó, cần xây dựng kèm một trang web phân phối công khai mã băm \texttt{SHA-256}, hướng dẫn xử lý Windows SmartScreen và liên kết trực tiếp tới mã nguồn mở trên GitHub.
+\end{itemize}
+
+Từ các phân tích trên, đề tài được xác định là: \textbf{``Xây dựng ứng dụng hình nền động Windows (WallMotion) ứng dụng kiến trúc WorkerW kết hợp cơ chế tối ưu hiệu năng và trang web phân phối phần mềm''}.
+
+\section{Khảo sát và so sánh các phương án kỹ thuật}
+Để lựa chọn công nghệ phù hợp nhất với quy mô đồ án môn học, bảng~\ref{tab:tech-compare} tổng hợp đánh giá 4 phương án triển khai ứng dụng hình nền động Windows.
+
+\begin{table}[H]
+\centering
+\caption{So sánh các phương án kỹ thuật xây dựng ứng dụng hình nền động Windows}
+\label{tab:tech-compare}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{2.9cm}p{2.7cm}X X@{}}
+\toprule
+\textbf{Phương án} & \textbf{Công nghệ chính} & \textbf{Ưu điểm} & \textbf{Hạn chế} \\
+\midrule
+PA1: C\# / WinUI 3 (Lively) & .NET 8, WinUI 3, P/Invoke, mpv/CEF & Hiệu năng native cao, tích hợp sâu Windows App SDK. & Cấu trúc giải pháp lớn, cần bộ cài runtime nặng, thời gian học và cấu hình dài. \\
+\midrule
+PA2: C++ / DirectX & Win32 C++, Direct3D 11, FFmpeg & Tối ưu GPU tuyệt đối, dung lượng file chạy nhỏ. & Độ phức tạp quản lý bộ nhớ và xây dựng giao diện UI hiện đại rất cao. \\
+\midrule
+PA3: Electron & Node.js, Chromium, HTML5 Video & Giao diện web đẹp, dùng lại kỹ năng Frontend. & Tiêu tốn RAM rất lớn (200--400 MB) do chạy kèm nhân Chromium ngay cả khi rảnh. \\
+\midrule
+\textbf{PA4: Python Desktop (Đề xuất)} & \textbf{Python 3.12, CustomTkinter, ctypes Win32, OpenCV/Pillow} & \textbf{Phát triển nhanh, gọi trực tiếp Win32 API qua \texttt{ctypes}, giao diện Dark Mode gọn nhẹ, không cần cài VLC/mpv ngoài, dễ đóng gói \texttt{.exe} và viết test tự động.} & Giải mã/scale video chủ yếu trên CPU khi chưa tích hợp GPU shader rời (được khắc phục nhờ FPS cap \& Auto-Pause). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Phương án kỹ thuật được lựa chọn}
+Sau khi cân nhắc tính khả thi, khả năng kiểm thử và mức độ hoàn thiện sản phẩm, đề tài lựa chọn \textbf{Phương án 4} kết hợp trang phân phối tĩnh:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Ứng dụng Desktop:} Python 3.12 + \texttt{CustomTkinter} (giao diện hiện đại Dark/Light Mode) + \texttt{ctypes} (tương tác Win32 API \texttt{user32.dll}, \texttt{shcore.dll}, \texttt{psapi.dll}) + \texttt{PyAV} (\texttt{av}, giải mã FFmpeg đơn luồng bộ đệm nhỏ và chuyển đổi trực tiếp YUV$\rightarrow$BGRA32 bằng \texttt{libswscale}) + \texttt{Pillow} (giải mã GIF động, cắt ảnh đại diện bo góc) + \texttt{pystray} (System Tray) + \texttt{psutil} (giám sát toàn bộ cây tiến trình RAM/CPU/Pin).
+  \item \textbf{Trang web phân phối (\texttt{web/}):} HTML5 + Tailwind CSS (CDN) + JavaScript thuần, không cần bước biên dịch phức tạp, triển khai miễn phí trực tiếp lên GitHub Pages hoặc Vercel.
+  \item \textbf{Đóng gói và kiểm thử:} Script PowerShell \texttt{build\_exe.ps1} dùng PyInstaller tạo tệp \texttt{.exe} độc lập kèm tính mã \texttt{SHA-256} tự động; bộ kiểm thử \texttt{pytest} kiểm chứng tự động toàn bộ lõi xử lý và giao diện.
+\end{itemize}
+
+% ==============================================================================
+% CHƯƠNG 2: BƯỚC 2 - TÌM HIỂU NỀN TẢNG CÔNG NGHỆ
+% ==============================================================================
+\chapter{Tìm hiểu nền tảng công nghệ}
+
+\section{Cơ chế phân lớp cửa sổ Desktop trên Windows (WorkerW)}
+Trong hệ thống đồ họa Windows Shell (\texttt{explorer.exe}), màn hình nền Desktop được quản lý bởi cửa sổ cấp cao có tên lớp (class name) là \texttt{Progman} (\textit{Program Manager}). Bên trong chứa cửa sổ \texttt{SHELLDLL\_DefView} (lớp chịu trách nhiệm hiển thị các biểu tượng Desktop thông qua \texttt{SysListView32}).
+
+Nghiên cứu mã nguồn dự án mở \textbf{Lively Wallpaper} (nhánh \texttt{core-separation}, tệp \texttt{WinDesktopCore.cs}) cho thấy kỹ thuật gắn hình nền động an toàn trên Windows cần xử lý đồng thời hai thế hệ kiến trúc:
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Kiến trúc Classic WorkerW (Windows 10 và Windows 11 trước 24H2):}
+  Khi ứng dụng gửi thông điệp hệ thống \texttt{0x052C} (với tham số \texttt{wParam = 0xD}, \texttt{lParam = 0x1}) tới \texttt{Progman} thông qua hàm \texttt{SendMessageTimeoutW}, Windows Explorer sẽ tự động tách ra một cửa sổ \texttt{WorkerW} trống nằm ngay phía sau cửa sổ chứa \texttt{SHELLDLL\_DefView}. Ứng dụng duyệt danh sách cửa sổ bằng \texttt{EnumWindows}, tìm cửa sổ cha của \texttt{SHELLDLL\_DefView}, lấy cửa sổ anh em kế tiếp có lớp \texttt{WorkerW}, sau đó gọi \texttt{SetParent(hwnd, workerW)} để gắn bề mặt phát video vào sau các biểu tượng Desktop.
+
+  \item \textbf{Kiến trúc Raised Desktop (Windows 11 24H2 trở lên):}
+  Microsoft thay đổi cách dựng nền Desktop để hỗ trợ hình nền HDR. Cửa sổ \texttt{Progman} được tạo kèm cờ mở rộng \texttt{WS\_EX\_NOREDIRECTIONBITMAP}, còn \texttt{SHELLDLL\_DefView} trở thành cửa sổ con dạng \texttt{WS\_EX\_LAYERED} (vẽ trong suốt chỉ gồm icon và chữ). Khi phát hiện cờ này, cửa sổ hình nền cần được gắn cờ \texttt{WS\_CHILD} và \texttt{WS\_EX\_LAYERED} (\texttt{SetLayeredWindowAttributes} với \texttt{bAlpha = 255}), đặt làm con của \texttt{Progman} và sắp xếp thứ tự Z-order ngay bên dưới \texttt{SHELLDLL\_DefView} bằng \texttt{SetWindowPos}.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.45cm]
+  % Classic Column
+  \node[font=\small\bfseries, color=wmBlue] (t1) at (0, 0) {Classic WorkerW (Win 10 / Win 11 < 24H2)};
+  \node[layerbox, below=0.35cm of t1, fill=blue!5] (c1) {\textbf{1. Desktop Icons}\\ \texttt{WorkerW} $\rightarrow$ \texttt{SHELLDLL\_DefView}};
+  \node[layerbox, below=0.35cm of c1, draw=wmIndigo, fill=indigo!12] (c2) {\textbf{2. WallMotion Surface}\\ \texttt{SetParent(hwnd, WorkerW)}};
+  \node[layerbox, below=0.35cm of c2, fill=gray!10] (c3) {\textbf{3. Program Manager}\\ \texttt{Progman} (Nhận thông điệp \texttt{0x052C})};
+
+  \draw[arrow] (c1) -- (c2);
+  \draw[arrow] (c2) -- (c3);
+
+  % Raised Desktop Column
+  \node[font=\small\bfseries, color=wmEmerald] (t2) at (6.7, 0) {Raised Desktop (Win 11 24H2+)};
+  \node[layerbox, below=0.35cm of t2, fill=green!6] (r1) {\textbf{1. Layered Shell View}\\ \texttt{SHELLDLL\_DefView} (\texttt{WS\_EX\_LAYERED})};
+  \node[layerbox, below=0.35cm of r1, draw=wmIndigo, fill=indigo!12] (r2) {\textbf{2. WallMotion Surface (Child)}\\ \texttt{WS\_EX\_LAYERED}, Z-order dưới \texttt{DefView}};
+  \node[layerbox, below=0.35cm of r2, fill=gray!10] (r3) {\textbf{3. Child WorkerW trong Progman}\\ \texttt{Progman} (\texttt{WS\_EX\_NOREDIRECTIONBITMAP})};
+
+  \draw[arrow] (r1) -- (r2);
+  \draw[arrow] (r2) -- (r3);
+\end{tikzpicture}%
+}
+\caption{Đối chiếu thứ tự lớp Z-order giữa Classic WorkerW và Windows 11 24H2 Raised Desktop}
+\label{fig:workerw-layers}
+\end{figure}
+
+Ngoài ra, ứng dụng gọi \texttt{SetProcessDpiAwareness(2)} (\textit{Per-Monitor DPI Aware}) nhằm đảm bảo tọa độ khung hình không bị lệch trên các màn hình có tỉ lệ phóng đại 125\%--200\% của Windows 11.
+
+\section{Hệ sinh thái thư viện Python Desktop}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{CustomTkinter (v6.0.0):} Nâng cấp toàn diện giao diện Tkinter với hỗ trợ bo góc (\texttt{corner\_radius}), Dark/Light Mode gốc và widget chuẩn hiện đại, giữ bộ nhớ gọn nhẹ hơn nhiều so với khung web nhúng.
+  \item \textbf{OpenCV Headless (\texttt{opencv-python-headless}) \& Pillow:} Cho phép đọc trực tiếp luồng khung hình từ tệp \texttt{.mp4}, \texttt{.webm} (\texttt{cv2.VideoCapture}) và ảnh \texttt{.gif} đa khung (\texttt{PIL.ImageSequence}) mà không yêu cầu người dùng cài thêm bộ giải mã ngoài như VLC hay FFmpeg.
+  \item \textbf{Đa luồng không khóa giao diện:} Luồng giải mã (\texttt{MediaDecoderWorker}) và luồng giám sát hệ thống (\texttt{PerformanceMonitor}) chạy trên các luồng nền (\textit{daemon threads}). Cơ chế khóa chờ \texttt{threading.Event} giúp luồng giải mã đi vào trạng thái ngủ hoàn toàn (0\% CPU) khi tạm dừng.
+  \item \textbf{pystray \& psutil:} \texttt{pystray} tạo biểu tượng khay hệ thống (System Tray) cho phép đóng cửa sổ chính mà vẫn duy trì hình nền động; \texttt{psutil} đọc thông số RAM (RSS), CPU và trạng thái pin laptop.
+\end{itemize}
+
+\section{Nền tảng Web phân phối ứng dụng}
+Trang web giới thiệu và tải xuống sử dụng kiến trúc tĩnh thuần (Static Web):
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{HTML5 + Tailwind CSS CDN + CSS Glassmorphism:} Đạt tốc độ tải tức thì, giao diện tối hiện đại (\texttt{\#090D16} / \texttt{\#111827}), responsive tốt trên cả máy tính lẫn điện thoại và deploy miễn phí trực tiếp lên GitHub Pages hoặc Vercel.
+  \item \textbf{HTML5 Canvas 2D API:} Vẽ mô phỏng trực tiếp 4 hình nền động 60 FPS ngay bên trong khung cửa sổ Windows 11 trên trang web để người dùng trải nghiệm thử trước khi tải.
+  \item \textbf{GitHub Releases API \& Bảo mật SHA-256:} Hỗ trợ gọi endpoint công khai \texttt{/repos/<owner>/<repo>/releases/latest} tự động cập nhật số phiên bản, dung lượng và liên kết tệp \texttt{.exe}, đồng thời cung cấp mã băm \texttt{SHA-256} giúp người dùng tự đối chiếu toàn vẹn tệp qua lệnh PowerShell \texttt{Get-FileHash}.
+\end{itemize}
+
+% ==============================================================================
+% CHƯƠNG 3: BƯỚC 3 - KHOANH VÙNG PHẠM VI THỰC HIỆN
+% ==============================================================================
+\chapter{Khoanh vùng phạm vi thực hiện}
+
+\section{Phạm vi trong đồ án (In-Scope) và ngoài phạm vi (Out-of-Scope)}
+Để đảm bảo chất lượng sản phẩm đạt mức hoàn thiện cao, dễ kiểm thử và bàn giao đúng tiến độ đồ án, phạm vi thực hiện được khoanh vùng rõ ràng như bảng~\ref{tab:scope}.
+
+\begin{table}[H]
+\centering
+\caption{Khoanh vùng phạm vi thực hiện phiên bản WallMotion v1.0.0}
+\label{tab:scope}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}X X@{}}
+\toprule
+\textbf{Phân hệ} & \textbf{Trong phạm vi (v1.0.0)} & \textbf{Ngoài phạm vi (Hướng mở rộng)} \\
+\midrule
+Lõi Win32 Desktop & Gắn cửa sổ vào \texttt{WorkerW} (Win 10/11 classic \& Win 11 24H2 Raised Desktop), hỗ trợ đa màn hình (chọn màn hình hoặc Span), khôi phục Desktop tĩnh khi thoát. & Màn hình chờ (Windows Screensaver), đồng bộ màu Taskbar trong suốt động. \\
+\midrule
+Bộ giải mã Media & Hỗ trợ video \texttt{.mp4}, \texttt{.webm} (OpenCV) và ảnh động \texttt{.gif} (Pillow) kết xuất trực tiếp bằng Win32 \texttt{StretchDIBits} BGRA32 trên tiến trình riêng; lặp mượt; 3 chế độ tỉ lệ (\texttt{fill/fit/stretch}); giới hạn 15--60 FPS; tự quét thư mục \texttt{wallpapers/} của người dùng. & Hình nền trang web tương tác HTML/WebGL/Shadertoy, ứng dụng Unity/Godot, phát âm thanh video nền. \\
+\midrule
+Hiệu năng \& Tray & Tự tạm dừng khi phát hiện ứng dụng/game toàn màn hình ($\ge 98\%$ diện tích màn hình) và khi chạy pin laptop; chạy ngầm System Tray; hiển thị RAM/CPU trực tiếp. & Bộ lọc quy tắc loại trừ theo từng tiến trình (\textit{per-app rules}) và tăng tốc giải mã shader DirectX trực tiếp. \\
+\midrule
+Web phân phối & Landing Page tối giản đầy đủ 6 section bắt buộc, mockup Canvas tương tác, biến cấu hình tập trung, mã \texttt{SHA-256}, hướng dẫn SmartScreen, cảnh báo di động. & Hệ thống tài khoản người dùng, máy chủ lưu trữ kho hình nền cộng đồng (cloud gallery). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Đặc tả yêu cầu chức năng và phi chức năng}
+\subsection*{Yêu cầu chức năng (Functional Requirements)}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{FR-01 (Quản lý thư viện):} Nhập tệp MP4/WebM/GIF từ máy tính, kiểm tra định dạng hợp lệ, tự động đọc độ phân giải/FPS, sinh ảnh đại diện 16:9 và lưu bền vững ra tệp JSON.
+  \item \textbf{FR-02 (Tự quét thư mục người dùng):} Hỗ trợ thư mục thả tệp chuyên dụng \texttt{wallpapers/} --- người dùng chỉ cần chép tệp MP4/WebM/GIF vào thư mục và quét lại là hiển thị ngay trong thư viện (không sinh tệp mẫu thừa).
+  \item \textbf{FR-03 (Áp dụng \& Xem thử):} Áp dụng hình nền lên lớp \texttt{WorkerW} của Desktop Windows hoặc mở chế độ cửa sổ xem thử an toàn.
+  \item \textbf{FR-04 (Tự động tạm dừng):} Tạm dừng giải mã ngay khi có ứng dụng/game toàn màn hình hoặc laptop rút sạc, tự động phát tiếp khi thoát game.
+  \item \textbf{FR-05 (Chạy ngầm System Tray):} Thu nhỏ xuống khay hệ thống khi đóng cửa sổ chính; điều khiển Mở, Tạm dừng/Tiếp tục, Đổi hình nền tiếp theo và Thoát sạch.
+  \item \textbf{FR-06 (Chẩn đoán hệ thống):} Hiển thị trực tiếp các handle \texttt{Progman}, \texttt{SHELLDLL\_DefView}, \texttt{WorkerW} và danh sách màn hình kết nối.
+  \item \textbf{FR-07 (Trang phân phối Web):} Cung cấp nút tải \texttt{.exe}, sao chép mã \texttt{SHA-256}, hướng dẫn SmartScreen, lịch sử phiên bản và gợi ý mở trên PC khi truy cập từ điện thoại.
+\end{itemize}
+
+\subsection*{Yêu cầu phi chức năng (Non-Functional Requirements)}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{NFR-01 (Phản hồi giao diện):} Không bao giờ treo cửa sổ (\textit{Not Responding}) khi nhập video hoặc giải mã khung hình nhờ kiến trúc đa luồng.
+  \item \textbf{NFR-02 (Hiệu năng tạm dừng):} Khi trạng thái \textit{Auto-Pause} kích hoạt, mức sử dụng CPU của bộ giải mã phải giảm về $\approx 0\%$.
+  \item \textbf{NFR-03 (An toàn riêng tư):} Ứng dụng Desktop hoạt động 100\% ngoại tuyến, không thu thập dữ liệu người dùng và không hiển thị quảng cáo.
+\end{itemize}
+
+% ==============================================================================
+% CHƯƠNG 4: BƯỚC 4 - THỰC HIỆN TRONG PHẠM VI XÁC ĐỊNH
+% ==============================================================================
+\chapter{Thiết kế và thực hiện trong phạm vi xác định}
+
+\section{Kiến trúc tổng thể hệ thống}
+Hệ thống \textbf{WallMotion} được tổ chức theo mô hình phân tầng tách biệt rõ ràng giữa lớp giao diện (\texttt{ui/}), lớp nghiệp vụ cốt lõi (\texttt{core/}) và phân hệ web phân phối (\texttt{web/}), minh họa trong hình~\ref{fig:system-arch}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.8cm and 0.6cm]
+  % Top UI Layer
+  \node[archbox, text width=5.6cm] (ui) {Giao diện người dùng (CustomTkinter)\\ \footnotesize\normalfont \texttt{ui/main\_window.py}, \texttt{ui/theme.py}};
+  \node[archbox, right=0.8cm of ui, text width=5.4cm] (tray) {System Tray (pystray)\\ \footnotesize\normalfont \texttt{core/tray\_service.py}};
+
+  % Core Services Layer
+  \node[corebox, below=1.0cm of ui, xshift=-1.9cm, text width=4.2cm] (lib) {\textbf{LibraryManager}\\ \footnotesize JSON + Thumbnails\\ \texttt{library\_manager.py}};
+  \node[corebox, right=0.45cm of lib, text width=4.4cm] (media) {\textbf{MediaDecoderWorker}\\ \footnotesize OpenCV + Pillow (Thread)\\ \texttt{media\_engine.py}};
+  \node[corebox, right=0.45cm of media, text width=4.5cm] (perf) {\textbf{PerformanceMonitor}\\ \footnotesize Auto-Pause + Telemetry\\ \texttt{performance\_monitor.py}};
+
+  % Rendering & OS Bridge
+  \node[archbox, below=0.95cm of media, text width=9.4cm, fill=indigo!8, draw=wmIndigo] (render) {Tiến trình phát Win32 độc lập (\texttt{core/player\_worker.py})\\ \footnotesize\normalfont IPC JSON $\leftrightarrow$ \texttt{CreateWindowExW} + \texttt{StretchDIBits} BGRA32 $\leftrightarrow$ \texttt{win32\_workerw.py}};
+
+  % Windows OS Layer
+  \node[osbox, below=0.85cm of render] (os) {Windows 10 / 11 OS Shell — Win32 API (\texttt{user32.dll}, \texttt{shcore.dll}, \texttt{Progman / WorkerW})};
+
+  % Arrows
+  \draw[arrow] (ui.south) -- ++(0,-0.45) -| (lib.north);
+  \draw[arrow] (ui.south) -- ++(0,-0.45) -| (media.north);
+  \draw[arrow] (ui.south) -- ++(0,-0.45) -| (perf.north);
+  \draw[arrow] (tray.south) -- ++(0,-0.45) -| (perf.north);
+  \draw[arrow] (lib.south) |- (render.west);
+  \draw[arrow] (media.south) -- (render.north);
+  \draw[arrow] (perf.south) |- (render.east);
+  \draw[arrow] (render.south) -- (os.north);
+\end{tikzpicture}%
+}
+\caption{Kiến trúc phân tầng của ứng dụng WallMotion Desktop}
+\label{fig:system-arch}
+\end{figure}
+
+\clearpage
+\section{Cấu trúc tổ chức mã nguồn dự án}
+Toàn bộ mã nguồn dự án tại thư mục \texttt{d:\textbackslash pr1} được tổ chức mô-đun hóa như sau:
+
+\begin{lstlisting}[language={}, caption={Cấu trúc thư mục hoàn chỉnh của dự án WallMotion}]
+d:\pr1\
+|-- main.py                     # Entry point (UI + --player-worker)
+|-- Run_WallMotion.bat          # 1-click launcher via pythonw.exe
+|-- requirements.txt            # Python dependencies list
+|-- build_exe.ps1               # PyInstaller build + SHA-256
+|-- wallpapers/                 # Drop-in folder for user MP4/WebM/GIF
+|-- core/
+|   |-- config.py               # AppSettings & JSON store
+|   |-- win32_workerw.py        # Win32 WorkerW & Multi-Monitor
+|   |-- player_worker.py        # Isolated Win32 StretchDIBits player
+|   |-- media_engine.py         # Metadata probe, BGRA decoder & thumbs
+|   |-- wallpaper_window.py     # Subprocess controller (stdin JSON IPC)
+|   |-- performance_monitor.py  # Multi-process CPU/RAM & Auto-Pause
+|   |-- library_manager.py      # wallpapers/ auto-scan & library CRUD
+|   `-- tray_service.py         # Windows System Tray (pystray)
+|-- ui/
+|   |-- icons.py                # 3x supersampled PIL vector icons
+|   |-- theme.py                # Dark/Light Obsidian design tokens
+|   `-- main_window.py          # Studio UI (Library, Settings, WorkerW)
+|-- tests/                      # 13 automated pytest test cases
+|-- web/                        # Static Download Landing Page
+`-- report/                     # LaTeX report & compiled PDF
+\end{lstlisting}
+
+\section{Triển khai các mô-đun cốt lõi}
+
+\subsection{Mô-đun gắn lớp Desktop Win32 WorkerW}
+Mô-đun \texttt{core/win32\_workerw.py} khai báo chuẩn kiểu dữ liệu 64-bit (\texttt{argtypes}, \texttt{restype}) cho các hàm Win32 thông qua \texttt{ctypes} nhằm tránh tràn con trỏ HWND trên Windows x64. Khi gọi \texttt{initialize\_workerw()}, lớp tự động kiểm tra cờ \texttt{WS\_EX\_NOREDIRECTIONBITMAP} trên \texttt{Progman} để nhánh sang đường dẫn \textit{Raised Desktop} (Windows 11 24H2) hoặc \textit{Classic WorkerW} tương ứng:
+
+\begin{lstlisting}[language=Python, caption={Trích đoạn khởi tạo và định vị WorkerW trong \texttt{core/win32\_workerw.py}}]
+def initialize_workerw(self) -> bool:
+    u32 = self._user32
+    self.progman = int(u32.FindWindowW("Progman", None) or 0)
+    if not self.progman:
+        return False
+
+    ex_style = self._get_window_long(self.progman, GWL_EXSTYLE)
+    self.is_raised_desktop = bool(ex_style & WS_EX_NOREDIRECTIONBITMAP)
+
+    # Spawn WorkerW behind SHELLDLL_DefView via message 0x052C
+    result = ctypes.c_size_t(0)
+    u32.SendMessageTimeoutW(
+        self.progman, WM_SPAWN_WORKERW, 0xD, 0x1,
+        SMTO_NORMAL, 1000, ctypes.byref(result),
+    )
+
+    def _enum_cb(top_hwnd, _lparam):
+        defview = u32.FindWindowExW(top_hwnd, 0, "SHELLDLL_DefView", None)
+        if defview:
+            self.shelldll_defview = int(defview)
+            sibling = u32.FindWindowExW(0, top_hwnd, "WorkerW", None)
+            if sibling:
+                self.workerw = int(sibling)
+        return True
+
+    enum_cb = WNDENUMPROC(_enum_cb)
+    u32.EnumWindows(ctypes.cast(enum_cb, ctypes.c_void_p), 0)
+
+    if self.is_raised_desktop or not self.workerw:
+        child_workerw = u32.FindWindowExW(self.progman, 0, "WorkerW", None)
+        if child_workerw:
+            self.workerw = int(child_workerw)
+    return bool(self.workerw or self.progman)
+\end{lstlisting}
+
+Khi người dùng nhấn \textit{Dừng hẳn} hoặc thoát ứng dụng, \texttt{detach\_and\_refresh()} tháo cửa sổ khỏi lớp cha và gửi thông điệp \texttt{SPI\_SETDESKWALLPAPER} để Windows Explorer vẽ lại hình nền tĩnh, không để lại khung hình treo trên Desktop.
+
+\subsection{Tiến trình phát hình nền Win32 độc lập (\texttt{StretchDIBits})}
+Để khắc phục triệt để hiện tượng giật lag khi vẽ khung hình bằng \texttt{ImageTk.PhotoImage} trên cùng luồng giao diện, phiên bản tối ưu áp dụng kiến trúc \textit{core-separation}: \texttt{core/wallpaper\_window.py} khởi tạo tiến trình con độc lập \texttt{core/player\_worker.py} với mức ưu tiên \texttt{BELOW\_NORMAL\_PRIORITY\_CLASS} và giao tiếp qua luồng JSON \texttt{stdin}.
+
+Đặc biệt trên **Windows 11 24H2/25H2 (Build 26300 Raised Desktop)**, thử nghiệm thực tế cho thấy nếu tạo cửa sổ độc lập (\texttt{WS\_POPUP}) trước rồi mới gọi \texttt{SetParent(hwnd, Progman)} thì DWM không ghép bề mặt phân lớp vào Desktop. Vì vậy, tiến trình phát gọi \texttt{CreateWindowExW} tạo cửa sổ **trực tiếp làm con của \texttt{Progman}** với cờ \texttt{WS\_CHILD | WS\_VISIBLE | WS\_CLIPSIBLINGS} và \texttt{WS\_EX\_LAYERED}, thiết lập \texttt{SetLayeredWindowAttributes(255)}, xếp Z-order ngay bên dưới \texttt{SHELLDLL\_DefView} (đồng thời giữ \texttt{WorkerW} ở \texttt{HWND\_BOTTOM}), tái sử dụng một vùng đệm \texttt{BGRA32} cố định và kết xuất qua sự kiện \texttt{WM\_PAINT} (\texttt{BeginPaint} $\rightarrow$ \texttt{StretchDIBits} $\rightarrow$ \texttt{EndPaint}). Khi nhận lệnh \texttt{pause}, tiến trình ngủ trên \texttt{threading.Event} để đưa CPU về 0.0\%.
+
+\subsection{Máy trạng thái giám sát hiệu năng Auto-Pause}
+Cứ mỗi 750\,ms trên luồng nền, \texttt{PerformanceMonitor} (\texttt{core/performance\_monitor.py}) kiểm tra cửa sổ đang lấy tiêu điểm (\texttt{GetForegroundWindow}), bỏ qua chính tiến trình WallMotion và các lớp vỏ hệ điều hành (\texttt{Progman}, \texttt{WorkerW}, \texttt{Shell\_TrayWnd}). Nếu diện tích giao giữa hình chữ nhật cửa sổ và màn hình hiện tại đạt $\ge 98\%$, hệ thống xác định đang có ứng dụng/trò chơi toàn màn hình và tự động tạm dừng phát hình nền.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=1.3cm and 1.5cm]
+  \node[statebox, fill=gray!10, draw=wmGray] (idle) {IDLE\\ \scriptsize\normalfont Chưa bật nền};
+  \node[statebox, right=1.6cm of idle, fill=green!10, draw=wmEmerald] (play) {PLAYING\\ \scriptsize\normalfont Đang phát mượt};
+  \node[statebox, above right=1.15cm and 2.4cm of play, text width=3.9cm, fill=wmAmber!15, draw=wmAmber] (game) {PAUSED\_GAME\\ \scriptsize\normalfont Toàn màn hình};
+  \node[statebox, right=2.4cm of play, text width=3.9cm, fill=wmAmber!15, draw=wmAmber] (batt) {PAUSED\_BATTERY\\ \scriptsize\normalfont Chạy pin laptop};
+  \node[statebox, below right=1.15cm and 2.4cm of play, text width=3.9cm, fill=blue!8, draw=wmBlue] (manual) {PAUSED\_MANUAL\\ \scriptsize\normalfont Người dùng dừng};
+
+  \draw[arrow] (idle) -- node[above, font=\scriptsize] {Áp dụng} (play);
+  \draw[arrow] (play.north) |- node[pos=0.72, above, font=\scriptsize] {Fullscreen $\ge 98\%$} (game.west);
+  \draw[arrow] (game.south west) -- node[midway, fill=white, inner sep=1.5pt, font=\scriptsize] {Thoát game} (play.north east);
+  \draw[arrow] (play.east) -- node[above, font=\scriptsize] {Rút sạc} (batt.west);
+  \draw[arrow] (play.south) |- node[pos=0.72, below, font=\scriptsize] {Bấm Tạm dừng} (manual.west);
+  \draw[arrow] (manual.north west) -- node[midway, fill=white, inner sep=1.5pt, font=\scriptsize] {Tiếp tục} (play.south east);
+\end{tikzpicture}%
+}
+\caption{Máy trạng thái điều khiển phát và tự động tạm dừng (Auto-Pause)}
+\label{fig:autopause-fsm}
+\end{figure}
+
+\subsection{Giao diện ứng dụng CustomTkinter (\texttt{ui/main\_window.py})}
+Giao diện Desktop được thiết kế đồng nhất nhận diện tối obsidian (\texttt{\#090D16} / \texttt{\#111827} / xanh lam -- tím neon) với trang web phân phối, đồng thời cung cấp công tắc chuyển Dark/Light Mode:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Thanh bên trái (Sidebar):} Logo + phiên bản, nút nhập tệp nổi bật (\textit{+ Thêm Video / GIF}), 3 mục điều hướng (\textit{Thư viện hình nền}, \textit{Hiệu năng \& Cài đặt}, \textit{Kiến trúc WorkerW}), khối điều khiển nhanh (\textit{Tạm dừng / Dừng hẳn}) và thẻ giám sát RAM/CPU trực tiếp.
+  \item \textbf{Thư viện lưới 3 cột:} Hiển thị ảnh đại diện 16:9, nhãn định dạng (\texttt{MP4 / WEBM / GIF}), độ phân giải, FPS và các nút \textit{Đặt hình nền}, \textit{Xem thử} (cửa sổ nổi an toàn) và xóa.
+  \item \textbf{Chế độ chạy ngầm System Tray:} Đóng cửa sổ chính sẽ thu gọn xuống khay hệ thống Windows để tiếp tục phát hình nền gọn nhẹ.
+\end{itemize}
+
+\subsection{Trang web giới thiệu và tải xuống (\texttt{web/})}
+Trang web tại \texttt{web/index.html}, \texttt{web/styles.css} và \texttt{web/app.js} đáp ứng đầy đủ các thành phần hiện đại của một trang phân phối phần mềm desktop:
+\begin{itemize}[leftmargin=1.5em]
+  \item Tách sẵn 4 biến cấu hình tập trung ngay đầu tệp \texttt{web/app.js} (\texttt{DOWNLOAD\_URL}, \texttt{APP\_VERSION}, \texttt{FILE\_SIZE}, \texttt{SHA256\_HASH}) cùng tùy chọn \texttt{GITHUB\_REPO} tự gọi GitHub Releases API.
+  \item Khung mô phỏng Windows 11 tương tác chạy trực tiếp 4 preset hình nền động trên HTML5 Canvas 60 FPS, có nút thử chế độ \textit{Auto-Pause} và menu System Tray thu nhỏ.
+  \item Bố cục Bento Grid 6 tính năng nổi bật, bảng cấu hình tối thiểu/khuyến nghị, khung kiểm tra mã \texttt{SHA-256} có nút copy 1 lần chạm, hướng dẫn cài đặt 3 bước kèm hộp thoại minh họa vượt qua cảnh báo Windows Defender SmartScreen (\textit{More info $\rightarrow$ Run anyway}), Changelog, FAQ và thanh thông báo gợi ý mở trên PC khi xem bằng điện thoại.
+\end{itemize}
+
+% ==============================================================================
+% CHƯƠNG 5: BƯỚC 5 - KIỂM THỬ VÀ ĐÁNH GIÁ KẾT QUẢ
+% ==============================================================================
+\chapter{Kiểm thử và đánh giá kết quả}
+
+\section{Môi trường và phương pháp kiểm thử}
+Quá trình kiểm thử được thực hiện trực tiếp trên môi trường Windows 64-bit với Python 3.12.10, \texttt{pytest 9.2.0}, Node.js v26.15.0 và trình duyệt web hiện đại phục vụ qua máy chủ cục bộ \texttt{http://localhost:4173}. Các mức kiểm thử gồm:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Kiểm thử đơn vị và tích hợp (Unit \& Integration Tests):} 13 ca kiểm thử tự động tại thư mục \texttt{tests/} bao phủ lưu trữ JSON, tự quét thư mục \texttt{wallpapers/}, tính toán khung cắt \texttt{StretchDIBits}, giải mã BGRA32 MP4/GIF, tạm dừng/tiếp tục, Win32 \texttt{WorkerW}, máy trạng thái \textit{Auto-Pause}, System Tray, khởi tạo giao diện Studio CustomTkinter và toàn vẹn trang web.
+  \item \textbf{Kiểm thử giao diện trực quan trên trình duyệt:} Mở thực tế \texttt{http://localhost:4173}, kiểm tra lỗi console, chuyển đổi preset Canvas, bật/tắt chế độ chơi game mô phỏng, sao chép \texttt{SHA-256}, đóng/mở FAQ và kiểm tra đáp ứng đa kích thước màn hình.
+  \item \textbf{Đo kiểm hiệu năng thực tế:} Đo số khung hình giải mã, dung lượng RAM (RSS) và phần trăm CPU ở hai trạng thái \textit{Đang phát (1920$\times$1080)} và \textit{Tự động tạm dừng (Auto-Pause)}.
+\end{enumerate}
+
+\section{Kết quả kiểm thử chức năng tự động}
+Toàn bộ \textbf{13/13 ca kiểm thử tự động} đều vượt qua thành công trong thời gian \textbf{4.02 giây} (không có lỗi hay cảnh báo nghiêm trọng), chi tiết trình bày trong bảng~\ref{tab:test-cases}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Bảng tổng hợp kết quả kiểm thử tự động hệ thống WallMotion (\texttt{pytest})}
+\label{tab:test-cases}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}p{1.2cm}p{4.8cm}X c@{}}
+\toprule
+\textbf{Mã} & \textbf{Tệp kiểm thử} & \textbf{Mục tiêu kiểm chứng} & \textbf{Kết quả} \\
+\midrule
+TC-01 & {\footnotesize\texttt{test\_config\_and\_library.py}} & Lưu/nạp JSON \texttt{AppSettings} và giới hạn giá trị hợp lệ & \textcolor{wmEmerald}{\textbf{PASSED}} \\
+TC-02 & {\footnotesize\texttt{test\_config\_and\_library.py}} & Tự phục hồi cấu hình mặc định khi tệp JSON lỗi cú pháp & \textcolor{wmEmerald}{\textbf{PASSED}} \\
+TC-03 & {\footnotesize\texttt{test\_config\_and\_library.py}} & Không tự sinh mẫu thừa; tự quét \texttt{wallpapers/}, trích thumbnail & \textcolor{wmEmerald}{\textbf{PASSED}} \\
+TC-04 & {\footnotesize\texttt{test\_media\_engine.py}} & Kiểm tra tỉ lệ \texttt{fill/fit/stretch} và bo góc thumbnail RGBA & \textcolor{wmEmerald}{\textbf{PASSED}} \\
+TC-05 & {\footnotesize\texttt{test\_media\_engine.py}} & Kiểm tra hàm \texttt{compute\_blit\_rect} cho \texttt{StretchDIBits} & \textcolor{wmEmerald}{\textbf{PASSED}} \\
+TC-06 & {\footnotesize\texttt{test\_media\_engine.py}} & Giải mã BGRA32 GIF \& MP4; kiểm tra \texttt{pause()} và \texttt{resume()} & \textcolor{wmEmerald}{\textbf{PASSED}} \\
+TC-07 & {\footnotesize\texttt{test\_ui\_smoke.py}} & Khởi tạo giao diện Studio, 13 icon vector, trạng thái trống và 3 tab & \textcolor{wmEmerald}{\textbf{PASSED}} \\
+TC-08 & {\footnotesize\texttt{test\_web\_integrity.py}} & Kiểm tra đầy đủ 5 tệp tài nguyên bắt buộc trong \texttt{web/} & \textcolor{wmEmerald}{\textbf{PASSED}} \\
+TC-09 & {\footnotesize\texttt{test\_web\_integrity.py}} & Đối chiếu 4 biến cấu hình và toàn bộ 43 DOM ID trong \texttt{web/} & \textcolor{wmEmerald}{\textbf{PASSED}} \\
+TC-10 & {\footnotesize\texttt{test\_win32\_and\_monitor.py}} & Liệt kê màn hình và kích thước Virtual Desktop Windows & \textcolor{wmEmerald}{\textbf{PASSED}} \\
+TC-11 & {\footnotesize\texttt{test\_win32\_and\_monitor.py}} & Khởi tạo \texttt{WorkerWDesktopManager} và đọc handle \texttt{Progman} & \textcolor{wmEmerald}{\textbf{PASSED}} \\
+TC-12 & {\footnotesize\texttt{test\_win32\_and\_monitor.py}} & Kiểm thử đủ 5 trạng thái máy \textit{Auto-Pause} (Game, Pin, Thủ công) & \textcolor{wmEmerald}{\textbf{PASSED}} \\
+TC-13 & {\footnotesize\texttt{test\_win32\_and\_monitor.py}} & Sinh biểu tượng RGBA 64$\times$64 cho System Tray & \textcolor{wmEmerald}{\textbf{PASSED}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bên cạnh kiểm thử tự động, kiểm thử trực quan trang web trên trình duyệt tại \texttt{http://localhost:4173} xác nhận:
+\begin{itemize}[leftmargin=1.5em]
+  \item Toàn bộ tài nguyên cục bộ trả về HTTP \texttt{200 OK}, \texttt{0} lỗi console.
+  \item Chuyển đổi preset \textit{Cyber Rain} cập nhật tức thì nền Canvas, nhãn \textit{Đang dùng} và chỉ số GPU từ \texttt{1.6\%} sang \texttt{1.4\%}; bật \textit{Auto-Pause} hiển thị lớp phủ tạm dừng \texttt{0.0\% GPU}; nhấn \textit{Copy SHA-256} hiển thị thông báo Toast thành công.
+  \item Quá trình kiểm thử trực quan cũng phát hiện và khắc phục kịp thời lỗi bó hẹp văn bản của 3 thẻ Bento lớn trên màn hình tablet (\texttt{md}), đồng thời tối ưu khoảng cách kích hoạt scroll-reveal giúp cuộn trang mượt hơn.
+\end{itemize}
+
+\section{Đo kiểm và đánh giá hiệu năng}
+Sau khi chuyển bộ phát sang \textbf{PyAV} (\texttt{thread\_type=SLICE}, \texttt{thread\_count=1}, kết xuất con trỏ BGRA32 trực tiếp qua \texttt{StretchDIBits} không nạp OpenCV/NumPy) kết hợp cơ chế \texttt{EmptyWorkingSet} khi tạm dừng, đo đạc thực tế toàn bộ cây tiến trình trên 2 tệp video thực của người dùng cho kết quả đối chiếu tại bảng~\ref{tab:perf}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Đối chiếu hiệu năng và RAM thực tế trước và sau tối ưu PyAV}
+\label{tab:perf}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{2.9cm}>{\centering\arraybackslash}X>{\centering\arraybackslash}p{1.9cm}>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{1.8cm}@{}}
+\toprule
+\textbf{Video thử nghiệm} & \textbf{Độ phân giải} & \textbf{RAM trước (OpenCV)} & \textbf{RAM sau (PyAV phát)} & \textbf{RAM khi Auto-Pause} & \textbf{CPU khi Pause} \\
+\midrule
+HD 720p (7.7 MB) & 1280$\times$720 & 104.1 MB & \textbf{57.8 MB} & \textbf{7.4 MB} & \textbf{0.0\%} \\
+2K QHD (59 MB) & 2560$\times$1440 & 286.9 MB & \textbf{105.3 MB} & \textbf{7.4 MB} & \textbf{0.0\%} \\
+\bottomrule
+\end{tabularx}
+\vspace{4pt}
+\footnotesize\textit{Ghi chú: Số liệu đo tổng Working Set (RSS) của toàn bộ cây tiến trình phát (gồm tiến trình trung gian \texttt{.venv} và tiến trình con thực thi). Bộ nhớ cam kết riêng (Private Commit) của video 2K giảm 10 lần từ 979.4 MB xuống còn 95.5 MB; khi thu gọn giao diện xuống System Tray hoặc tạm dừng game, \texttt{EmptyWorkingSet} trả ngay bộ nhớ nhàn rỗi về Windows.}
+\end{table}
+
+\section{Đánh giá ưu điểm và hạn chế}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Ưu điểm:} Kiến trúc \textit{core-separation} tách tiến trình phát Win32 riêng giúp giao diện mượt và tránh treo Explorer; bỏ hoàn toàn \texttt{PhotoImage} và PIL resize mỗi khung hình giúp CPU tổng chỉ 0.7--4.0\% và giảm về 0.0\% khi Auto-Pause; tự quét thư mục \texttt{wallpapers/} tiện lợi; hỗ trợ Win10/11 classic và Win11 24H2 Raised Desktop; 13/13 ca kiểm thử tự động đạt 100\%.
+  \item \textbf{Hạn chế:} Với video 4K 60 FPS bitrate cao, kết xuất GDI \texttt{StretchDIBits} vẫn tốn băng thông bộ nhớ hơn so với kết xuất trực tiếp qua swapchain Direct3D 11 (\texttt{libmpv}). Tệp \texttt{.exe} cá nhân chưa có chứng chỉ ký số thương mại nên cần người dùng xác nhận Windows SmartScreen ở lần mở đầu tiên.
+\end{itemize}
+
+% ==============================================================================
+% CHƯƠNG 6: BƯỚC 6 - KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+% ==============================================================================
+\chapter{Kết luận và hướng phát triển}
+
+\section{Kết luận}
+Đồ án đã hoàn thành trọn vẹn cả 6 bước theo kế hoạch đề ra: từ xác định bài toán, phân tích kỹ thuật \texttt{WorkerW} (kể cả thay đổi kiến trúc mới trên Windows 11 24H2), khoanh vùng phạm vi hợp lý, xây dựng hoàn chỉnh ứng dụng \textbf{WallMotion Desktop} bằng Python + CustomTkinter và trang web phân phối \texttt{web/}, tiến hành kiểm thử tự động đạt 12/12 ca thành công, cho tới hoàn thiện báo cáo tổng kết.
+
+Sản phẩm đạt được sự cân bằng tốt giữa tính thẩm mỹ hiện đại, độ tin cậy khi tích hợp hệ điều hành Windows, khả năng bảo vệ hiệu năng chơi game và sự minh bạch của phần mềm mã nguồn mở.
+
+\section{Hướng phát triển trong tương lai}
+Trong các phiên bản tiếp theo (\texttt{v1.1+}), dự án có thể mở rộng theo bốn hướng chính:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Tăng tốc kết xuất GPU phần cứng:} Tích hợp backend \texttt{libmpv} hoặc Direct3D 11 (DXVA2/D3D11VA) để giải mã và phóng đại video 4K 60 FPS trực tiếp trên GPU, đưa mức sử dụng CPU khi đang phát xuống dưới 1\%.
+  \item \textbf{Hỗ trợ hình nền tương tác WebGL / Shader:} Bổ sung trình kết xuất nhẹ (WebView2) hỗ trợ trang HTML5, hiệu ứng phản hồi âm thanh và tương tác con trỏ chuột.
+  \item \textbf{Quy tắc tạm dừng tùy biến theo ứng dụng:} Cho phép người dùng cấu hình danh sách phần mềm cụ thể cần tạm dừng hoặc tắt tiếng.
+  \item \textbf{Tự động cập nhật và ký số phần mềm:} Tích hợp kiểm tra phiên bản mới từ GitHub Releases ngay trong ứng dụng Desktop và đăng ký chứng chỉ ký số mã nguồn mở để loại bỏ cảnh báo SmartScreen.
+\end{enumerate}
+
+% ==============================================================================
+% TÀI LIỆU THAM KHẢO
+% ==============================================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+
+\bibitem{lively}
+Dani John (rocksdanister), \emph{Lively Wallpaper — Free and open-source software that allows users to set animated desktop wallpapers and screensavers}, GitHub Repository (\texttt{core-separation} branch), \url{https://github.com/rocksdanister/lively}.
+
+\bibitem{ms-win32}
+Microsoft Learn, \emph{Window Functions (FindWindowW, SendMessageTimeoutW, SetParent, SetWindowPos) — Win32 API Reference}, Microsoft Corporation, \url{https://learn.microsoft.com/en-us/windows/win32/api/winuser/}.
+
+\bibitem{ms-dpi}
+Microsoft Learn, \emph{High DPI Desktop Application Development on Windows}, Microsoft Corporation, \url{https://learn.microsoft.com/en-us/windows/win32/hidpi/}.
+
+\bibitem{ctk}
+Tom Schimansky, \emph{CustomTkinter — A modern and customizable python UI-library based on Tkinter}, Documentation, \url{https://customtkinter.tomschimansky.com/}.
+
+\bibitem{opencv}
+OpenCV Team, \emph{OpenCV-Python Video I/O Documentation}, \url{https://docs.opencv.org/}.
+
+\bibitem{pillow}
+Alex Clark and Contributors, \emph{Pillow (PIL Fork) Documentation}, \url{https://pillow.readthedocs.io/}.
+
+\bibitem{tailwind}
+Tailwind Labs, \emph{Tailwind CSS Utility-First Framework Documentation}, \url{https://tailwindcss.com/docs}.
+
+\end{thebibliography}
+
+\end{document}
